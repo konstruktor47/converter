@@ -481,18 +481,18 @@ function convertRadix(rawStr, from, to) {
   if (isNaN(parsed)) return "Ошибка";
   return parsed.toString(toBase).toUpperCase();
 }
-function convertClothes(rawStr, from, to) {
+function convertClothes(rawStr, from, to, table) {
   const q = String(rawStr).trim().toUpperCase();
   if (!q) return "";
   if (from === "int") {
-    const found = CLOTHES_TABLE.find(r => r.int === q);
+    const found = table.find(r => r.int === q);
     return found ? found[to] : "Нет в табл.";
   }
   const num = parseFloat(q.replace(",", "."));
   if (isNaN(num)) return "";
-  let bestRow = CLOTHES_TABLE[0];
+  let bestRow = table[0];
   let minDiff = Infinity;
-  CLOTHES_TABLE.forEach(row => {
+  table.forEach(row => {
     const diff = Math.abs(parseFloat(row[from]) - num);
     if (diff < minDiff) { minDiff = diff; bestRow = row; }
   });
@@ -502,7 +502,8 @@ function convertClothes(rawStr, from, to) {
 function convertValue(rawStr, catKey, fromKey, toKey) {
   const cat = DATA[catKey];
   if (cat.specialType === "shoes") return convertShoes(rawStr, fromKey, toKey);
-  if (cat.specialType === "clothes") return convertClothes(rawStr, fromKey, toKey);
+  if (cat.specialType === "clothes_w") return convertClothes(rawStr, fromKey, toKey, CLOTHES_WOMEN);
+  if (cat.specialType === "clothes_m") return convertClothes(rawStr, fromKey, toKey, CLOTHES_MEN);
   if (cat.specialType === "radix") return convertRadix(rawStr, fromKey, toKey);
   const val = evalMath(rawStr);
   if (isNaN(val)) return "";
@@ -522,7 +523,7 @@ function calculate() {
 
   if (lastEdited === "from") {
     const raw = fromInput.value;
-    const evaluated = (cat.specialType === "radix" || cat.specialType === "shoes" || cat.specialType === "clothes") ? NaN : evalMath(raw);
+    const evaluated = (cat.specialType === "radix" || cat.specialType === "shoes" || cat.specialType === "clothes_w" || cat.specialType === "clothes_m") ? NaN : evalMath(raw);
     calcPreview.textContent = (!isNaN(evaluated) && /[+\-*/]/.test(raw)) ? `= ${formatNumber(evaluated)}` : "";
     toInput.value = convertValue(raw, currentCat, fromKey, toKey);
     renderAllUnits(raw, fromKey);
