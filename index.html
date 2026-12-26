@@ -236,21 +236,38 @@ const DATA = {
       cm: { name: "Длина стопы (см)", symbol: "см" }
     }   
   },
- clothes: {
-    name: "👕 Размеры одежды", specialType: "clothes", defaultFrom: "ru", defaultTo: "int",
+ clothes_w: {
+    name: "👗 Женская одежда", specialType: "clothes_w", defaultFrom: "ru", defaultTo: "int",
     presets: [
-      { from: "ru", to: "int", val: "46" },
-      { from: "int", to: "ru", val: "L" },
+      { from: "ru", to: "int", val: "44" },
+      { from: "int", to: "ru", val: "M" },
       { from: "eu", to: "ru", val: "38" }
     ],
     units: {
-      int: { name: "Международный (XS–4XL)", symbol: "INT" },
-      ru:  { name: "Российский размер (RU)", symbol: "RU" },
-      eu:  { name: "Европейский размер (EU)", symbol: "EU" },
-      us:  { name: "Американский размер (US)", symbol: "US" },
-      uk:  { name: "Британский размер (UK)", symbol: "UK" }
+      int: { name: "Международный (XXS–4XL)", symbol: "INT" },
+      ru:  { name: "Российский (RU)", symbol: "RU" },
+      eu:  { name: "Европейский (EU)", symbol: "EU" },
+      us:  { name: "Американский (US)", symbol: "US" },
+      uk:  { name: "Британский (UK)", symbol: "UK" }
     }
-  },  
+  },
+  clothes_m: {
+    name: "👔 Мужская одежда", specialType: "clothes_m", defaultFrom: "ru", defaultTo: "int",
+    presets: [
+      { from: "ru", to: "int", val: "50" },
+      { from: "int", to: "ru", val: "XL" },
+      { from: "us", to: "ru", val: "40" }
+    ],
+    units: {
+      int: { name: "Международный (XXS–5XL)", symbol: "INT" },
+      ru:  { name: "Российский (RU)", symbol: "RU" },
+      eu:  { name: "Европейский (EU)", symbol: "EU" },
+      us:  { name: "Американский (US/UK)", symbol: "US" },
+      uk:  { name: "Британский (UK)", symbol: "UK" }
+    }
+  },
+
+  
   radix: {
     name: "💻 Системы счисления", specialType: "radix", defaultFrom: "dec", defaultTo: "hex",
     presets: [{ from: "dec", to: "bin", val: "255" }, { from: "hex", to: "dec", val: "FF" }, { from: "bin", to: "hex", val: "10101010" }],
