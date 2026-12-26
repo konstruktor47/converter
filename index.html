@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>OmniConvert TMA</title>
+  <!-- Подключение официального SDK Telegram Web App -->
+  <script src="https://telegram.org"></script>
+  <style>
+    :root {
+      /* Нативные переменные Telegram с резервными значениями для браузера */
+      --bg: var(--tg-theme-secondary-bg-color, #f4f6f9);
+      --surface: var(--tg-theme-bg-color, #ffffff);
+      --surface-hover: var(--tg-theme-section-bg-color, #f8fafc);
+      --border: var(--tg-theme-section-separator-color, #e2e8f0);
+      --text: var(--tg-theme-text-color, #0f172a);
+      --text-muted: var(--tg-theme-hint-color, #64748b);
+      --primary: var(--tg-theme-button-color, #2563eb);
+      --primary-text: var(--tg-theme-button-text-color, #ffffff);
+      --accent: var(--tg-theme-accent-text-color, #2563eb);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom));
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    /* Поиск в шапке */
+    header {
+      padding: 12px 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .search-box input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+    }
+
+    .search-results {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+      max-height: 280px;
+      overflow-y: auto;
+      display: none;
+      z-index: 100;
+    }
+
+    .search-results.active {
+      display: block;
+    }
+
+    .search-item {
+      padding: 11px 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .search-item:last-child {
+      border-bottom: none;
+    }
+
+    .search-item:active {
+      background: var(--bg);
+    }
+
+    .search-item small {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    /* Горизонтальные вкладки категорий */
+    .categories {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 14px 0 8px;
+      scrollbar-width: none;
+    }
+
+    .categories::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: 0.15s;
+    }
+
+    .cat-btn.active {
+      background: var(--primary);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+
+    /* Статус курсов валют */
+    .currency-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      gap: 8px;
+    }
+
+    .currency-bar.visible {
+      display: flex;
+    }
+
+    .refresh-btn {
+      background: transparent;
+      color: var(--accent);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    /* Быстрые пресеты */
+    .presets {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 0 4px;
+      scrollbar-width: none;
+    }
+
+    .presets::-webkit-scrollbar {
+      display: none;
+    }
+
+    .preset-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 5px 11px;
+      border-radius: 16px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .preset-chip:active {
+      border-color: var(--primary);
+      color: var(--accent);
+    }
+
+    /* Карточки конвертера */
+    .converter-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      position: relative;
+    }
+
+    .box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    select.unit-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .value-input {
+      width: 100%;
+      padding: 12px 68px 12px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1.5rem;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .value-input:focus {
+      border-color: var(--primary);
+    }
+
+    .copy-btn {
+      position: absolute;
+      right: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .swap-row {
+      display: flex;
+      justify-content: center;
+      margin: -14px 0;
+      z-index: 10;
+    }
+
+    .swap-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--primary);
+      color: var(--primary-text);
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .swap-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Таблица всех значений */
+    .all-units-section {
+      margin-top: 22px;
+    }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .all-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 380px) {
+      .all-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .all-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .all-card:active {
+      border-color: var(--primary);
+    }
+
+    .all-card-val {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .all-card-name {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="search-box">
+      <input type="text" id="globalSearch" placeholder="🔍 Поиск единицы или валюты (USD, фунт, баррель)..." autocomplete="off" />
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="categories" id="categoryTabs"></div>
+
+  <div class="currency-bar" id="currencyBar">
+    <span id="currencyStatus">Загрузка курсов...</span>
+    <button class="refresh-btn" id="refreshRatesBtn">↻ Обновить</button>
+  </div>
+
+  <div class="presets" id="quickPresets"></div>
+
+  <div class="converter-stack">
+    <div class="box">
+      <div class="box-header">
+        <span>Из</span>
+        <span id="fromSymbol"></span>
+      </div>
+      <select class="unit-select" id="fromUnit"></select>
+      <div class="input-wrapper">
+        <input type="number" inputmode="decimal" class="value-input" id="fromInput" value="1" placeholder="0" />
+        <button class="copy-btn" data-target="fromInput">Копия</button>
+      </div>
+    </div>
+
+    <div class="swap-row">
+      <button class="swap-btn" id="swapBtn" title="Поменять местами">⇅</button>
+    </div>
+
+    <div class="box">
+      <div class="box-header">
+        <span>В</span>
+        <span id="toSymbol"></span>
+      </div>
+      <select class="unit-select" id="toUnit"></select>
+      <div class="input-wrapper">
+        <input type="number" inputmode="decimal" class="value-input" id="toInput" placeholder="0" />
+        <button class="copy-btn" data-target="toInput">Копия</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="all-units-section">
+    <div class="section-title">Все значения в категории</div>
