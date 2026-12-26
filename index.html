@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>OmniConvert TMA</title>
+  <title>OmniConvert Pro TMA</title>
   <script src="https://telegram.org"></script>
   <style>
     :root {
@@ -18,7 +18,7 @@
       --radius: 14px;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background-color: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: calc(24px + env(safe-area-inset-bottom)); overflow-x: hidden; }
+    body { background-color: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: calc(32px + env(safe-area-inset-bottom)); overflow-x: hidden; }
     .container { max-width: 680px; margin: 0 auto; padding: 0 14px; }
     header { padding: 12px 0; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
     .search-box { position: relative; width: 100%; }
@@ -37,33 +37,45 @@
     .currency-bar { display: none; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--border); padding: 8px 12px; border-radius: 10px; margin-top: 8px; font-size: 0.8rem; color: var(--text-muted); gap: 8px; }
     .currency-bar.visible { display: flex; }
     .refresh-btn { background: transparent; color: var(--accent); border: 1px solid var(--border); padding: 5px 10px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.78rem; white-space: nowrap; }
-    .presets { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 4px; scrollbar-width: none; }
-    .presets::-webkit-scrollbar { display: none; }
-    .preset-chip { background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 11px; border-radius: 16px; font-size: 0.8rem; white-space: nowrap; cursor: pointer; }
-   .converter-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; position: relative; }
+   .chips-row { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 2px; scrollbar-width: none; align-items: center; }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip { background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 11px; border-radius: 16px; font-size: 0.8rem; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+    .chip.fav { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+    .converter-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; position: relative; }
     .box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
     .box-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .calc-preview { font-size: 0.78rem; color: var(--accent); font-weight: 600; text-transform: none; }
     select.unit-select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem; font-weight: 600; outline: none; }
     .input-wrapper { position: relative; display: flex; align-items: center; }
-    .value-input { width: 100%; padding: 12px 68px 12px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 1.5rem; font-weight: 700; outline: none; }
+    .value-input { width: 100%; padding: 12px 68px 12px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 1.45rem; font-weight: 700; outline: none; }
     .value-input:focus { border-color: var(--primary); }
     .copy-btn { position: absolute; right: 8px; background: var(--surface); border: 1px solid var(--border); color: var(--accent); padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
-    .swap-row { display: flex; justify-content: center; margin: -14px 0; z-index: 10; }
-    .swap-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--primary); color: var(--primary-text); font-size: 1.15rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15); }
-    .all-units-section { margin-top: 22px; }
-    .section-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .swap-row { display: flex; justify-content: center; gap: 10px; margin: -14px 0; z-index: 10; }
+    .action-circle { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--primary); color: var(--primary-text); font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15); }
+    .action-circle.secondary { background: var(--surface); color: var(--text); font-size: 1rem; }
+    .action-circle.starred { color: #f59e0b; border-color: #f59e0b; }
+    .toolbar-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .tool-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 10px; border-radius: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .tool-btn:active { border-color: var(--primary); color: var(--accent); }
+    .section-block { margin-top: 22px; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .section-title { font-size: 0.9rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .clear-btn { background: none; border: none; color: var(--accent); font-size: 0.8rem; cursor: pointer; font-weight: 600; }
     .all-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     @media (max-width: 380px) { .all-grid { grid-template-columns: 1fr; } }
     .all-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
     .all-card-val { font-size: 1.02rem; font-weight: 700; color: var(--text); word-break: break-all; }
     .all-card-name { font-size: 0.78rem; color: var(--text-muted); }
+    .history-list { display: flex; flex-direction: column; gap: 6px; }
+    .history-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; cursor: pointer; }
+    .history-item small { color: var(--text-muted); font-size: 0.75rem; }
   </style>
 </head>
 <body>
 <header>
   <div class="container">
     <div class="search-box">
-      <input type="text" id="globalSearch" placeholder="🔍 Поиск единицы или валюты (USD, фунт, баррель)..." autocomplete="off" />
+      <input type="text" id="globalSearch" placeholder="🔍 Поиск единицы (USD, расход, обувь, HEX)..." autocomplete="off" />
       <div class="search-results" id="searchResults"></div>
     </div>
   </div>
@@ -74,29 +86,41 @@
     <span id="currencyStatus">Загрузка курсов...</span>
     <button class="refresh-btn" id="refreshRatesBtn">↻ Обновить</button>
   </div>
-  <div class="presets" id="quickPresets"></div>
+  <div class="chips-row" id="favBar"></div>
+  <div class="chips-row" id="quickPresets"></div>
   <div class="converter-stack">
     <div class="box">
-      <div class="box-header"><span>Из</span><span id="fromSymbol"></span></div>
+      <div class="box-header"><span>Из (можно писать 100*2+50)</span><span class="calc-preview" id="calcPreview"></span><span id="fromSymbol"></span></div>
       <select class="unit-select" id="fromUnit"></select>
       <div class="input-wrapper">
-        <input type="number" inputmode="decimal" class="value-input" id="fromInput" value="1" placeholder="0" />
+        <input type="text" inputmode="text" class="value-input" id="fromInput" value="1" placeholder="0" />
         <button class="copy-btn" data-target="fromInput">Копия</button>
       </div>
     </div>
-    <div class="swap-row"><button class="swap-btn" id="swapBtn" title="Поменять местами">⇅</button></div>
+    <div class="swap-row">
+      <button class="action-circle" id="swapBtn" title="Поменять местами">⇅</button>
+      <button class="action-circle secondary" id="favBtn" title="В избранное">☆</button>
+    </div>
     <div class="box">
       <div class="box-header"><span>В</span><span id="toSymbol"></span></div>
       <select class="unit-select" id="toUnit"></select>
       <div class="input-wrapper">
-        <input type="number" inputmode="decimal" class="value-input" id="toInput" placeholder="0" />
+        <input type="text" inputmode="text" class="value-input" id="toInput" placeholder="0" />
         <button class="copy-btn" data-target="toInput">Копия</button>
       </div>
     </div>
   </div>
-  <section class="all-units-section">
-    <div class="section-title">Все значения в категории</div>
+  <div class="toolbar-actions">
+    <button class="tool-btn" id="saveHistoryBtn">💾 В историю</button>
+    <button class="tool-btn" id="shareBtn">📤 Поделиться в чат</button>
+  </div>
+  <section class="section-block">
+    <div class="section-head"><div class="section-title">Все значения в категории</div></div>
     <div class="all-grid" id="allUnitsGrid"></div>
+  </section>
+  <section class="section-block" id="historySection" style="display:none;">
+    <div class="section-head"><div class="section-title">История расчетов</div><button class="clear-btn" id="clearHistoryBtn">Очистить</button></div>
+    <div class="history-list" id="historyList"></div>
   </section>
 </main>
 <script>
@@ -123,15 +147,36 @@ if (tg) {
     const sym = document.getElementById("toSymbol").textContent;
     if (!val) return;
     navigator.clipboard.writeText(`${val} ${sym}`.trim());
+    saveToHistory();
     haptic("success");
     tg.MainButton.setText("✓ Скопировано в буфер!");
     setTimeout(() => tg.MainButton.setText("Скопировать результат"), 1500);
   });
 }
+const SHOE_TABLE = [
+  { cm: "22.5", ru: "35", eu: "36", us_m: "4", us_w: "5.5", uk: "3.5" },
+  { cm: "23.0", ru: "36", eu: "37", us_m: "4.5", us_w: "6", uk: "4" },
+  { cm: "23.5", ru: "36.5", eu: "37.5", us_m: "5", us_w: "6.5", uk: "4.5" },
+  { cm: "24.0", ru: "37", eu: "38", us_m: "5.5", us_w: "7", uk: "5" },
+  { cm: "24.5", ru: "38", eu: "39", us_m: "6.5", us_w: "8", uk: "6" },
+  { cm: "25.0", ru: "39", eu: "40", us_m: "7", us_w: "8.5", uk: "6.5" },
+  { cm: "25.5", ru: "39.5", eu: "40.5", us_m: "7.5", us_w: "9", uk: "7" },
+  { cm: "26.0", ru: "40", eu: "41", us_m: "8", us_w: "9.5", uk: "7.5" },
+  { cm: "26.5", ru: "41", eu: "42", us_m: "8.5", us_w: "10", uk: "8" },
+  { cm: "27.0", ru: "41.5", eu: "42.5", us_m: "9", us_w: "10.5", uk: "8.5" },
+  { cm: "27.5", ru: "42", eu: "43", us_m: "9.5", us_w: "11", uk: "9" },
+  { cm: "28.0", ru: "43", eu: "44", us_m: "10", us_w: "11.5", uk: "9.5" },
+  { cm: "28.5", ru: "43.5", eu: "44.5", us_m: "10.5", us_w: "12", uk: "10" },
+  { cm: "29.0", ru: "44", eu: "45", us_m: "11", us_w: "12.5", uk: "10.5" },
+  { cm: "29.5", ru: "45", eu: "46", us_m: "11.5", us_w: "13", uk: "11" },
+  { cm: "30.0", ru: "45.5", eu: "46.5", us_m: "12", us_w: "13.5", uk: "11.5" },
+  { cm: "30.5", ru: "46", eu: "47", us_m: "12.5", us_w: "14", uk: "12" }
+];
+
 const DATA = {
   currency: {
     name: "💱 Валюты", defaultFrom: "USD", defaultTo: "RUB",
-    presets: [{ from: "USD", to: "RUB", val: 100 }, { from: "EUR", to: "RUB", val: 100 }, { from: "CNY", to: "RUB", val: 1000 }, { from: "BTC", to: "USD", val: 1 }, { from: "USDT", to: "RUB", val: 100 }],
+    presets: [{ from: "USD", to: "RUB", val: "100" }, { from: "EUR", to: "RUB", val: "100" }, { from: "CNY", to: "RUB", val: "1000" }, { from: "BTC", to: "USD", val: "1" }, { from: "USDT", to: "RUB", val: "100" }],
     units: {
       USD: { name: "Доллар США (USD)", symbol: "$", rate: 1 }, EUR: { name: "Евро (EUR)", symbol: "€", rate: 0.92 }, RUB: { name: "Российский рубль (RUB)", symbol: "₽", rate: 92.5 },
       CNY: { name: "Китайский юань (CNY)", symbol: "¥", rate: 7.24 }, GBP: { name: "Фунт стерлингов (GBP)", symbol: "£", rate: 0.79 }, JPY: { name: "Японская иена (JPY)", symbol: "¥", rate: 154.0 },
@@ -145,112 +190,153 @@ const DATA = {
       ILS: { name: "Израильский шекель (ILS)", symbol: "₪", rate: 3.72 }, USDT: { name: "Tether (USDT)", symbol: "USDT", rate: 1 }, BTC: { name: "Bitcoin (BTC)", symbol: "₿", rate: 0.000011 }, ETH: { name: "Ethereum (ETH)", symbol: "Ξ", rate: 0.00032 }
     }
   },
+  fuel: {
+    name: "⛽ Расход топлива", specialType: "fuel", defaultFrom: "l100km", defaultTo: "mpg_us",
+    presets: [{ from: "l100km", to: "mpg_us", val: "8" }, { from: "mpg_us", to: "l100km", val: "30" }, { from: "l100km", to: "kml", val: "10" }],
+    units: {
+      l100km: { name: "Литров на 100 км", symbol: "л/100км" },
+      kml: { name: "Километров на литр", symbol: "км/л" },
+      mpg_us: { name: "Миль на галлон (США)", symbol: "MPG US" },
+      mpg_uk: { name: "Миль на галлон (Брит.)", symbol: "MPG UK" }
+    }
+  },
+  shoes: {
+    name: "👟 Размеры обуви", specialType: "shoes", defaultFrom: "ru", defaultTo: "us_m",
+    presets: [{ from: "ru", to: "us_m", val: "42" }, { from: "eu", to: "ru", val: "39" }, { from: "cm", to: "us_w", val: "25" }],
+    units: {
+      ru: { name: "Российский размер (RU)", symbol: "RU" },
+      eu: { name: "Европейский размер (EU)", symbol: "EU" },
+      us_m: { name: "США Мужской (US Men)", symbol: "US M" },
+      us_w: { name: "США Женский (US Women)", symbol: "US W" },
+      uk: { name: "Британский размер (UK)", symbol: "UK" },
+      cm: { name: "Длина стопы (см)", symbol: "см" }
+    }
+  },
+  radix: {
+    name: "💻 Системы счисления", specialType: "radix", defaultFrom: "dec", defaultTo: "hex",
+    presets: [{ from: "dec", to: "bin", val: "255" }, { from: "hex", to: "dec", val: "FF" }, { from: "bin", to: "hex", val: "10101010" }],
+    units: {
+      dec: { name: "Десятичная (DEC, 10)", symbol: "DEC", base: 10 },
+      bin: { name: "Двоичная (BIN, 2)", symbol: "BIN", base: 2 },
+      oct: { name: "Восьмеричная (OCT, 8)", symbol: "OCT", base: 8 },
+      hex: { name: "Шестнадцатеричная (HEX, 16)", symbol: "HEX", base: 16 }
+    }
+  },
+ angle: {
+    name: "📐 Углы", defaultFrom: "deg", defaultTo: "rad",
+    presets: [{ from: "deg", to: "rad", val: "180" }, { from: "rev", to: "deg", val: "1" }],
+    units: {
+      deg: { name: "Градус", symbol: "°", factor: 1 },
+      rad: { name: "Радиан", symbol: "рад", factor: 180 / Math.PI },
+      grad: { name: "Град (гон)", symbol: "grad", factor: 0.9 },
+      arcmin: { name: "Угловая минута", symbol: "′", factor: 1 / 60 },
+      arcsec: { name: "Угловая секунда", symbol: "″", factor: 1 / 3600 },
+      rev: { name: "Оборот (круг)", symbol: "об", factor: 360 }
+    }
+  },
+  freq: {
+    name: "📻 Частота", defaultFrom: "MHz", defaultTo: "GHz",
+    presets: [{ from: "rpm", to: "Hz", val: "3000" }, { from: "GHz", to: "MHz", val: "2.4" }],
+    units: {
+      Hz: { name: "Герц", symbol: "Гц", factor: 1 },
+      kHz: { name: "Килогерц", symbol: "кГц", factor: 1e3 },
+      MHz: { name: "Мегагерц", symbol: "МГц", factor: 1e6 },
+      GHz: { name: "Гигагерц", symbol: "ГГц", factor: 1e9 },
+      rpm: { name: "Оборотов в минуту", symbol: "об/мин", factor: 1 / 60 }
+    }
+  },
+  force: {
+    name: "🧲 Сила", defaultFrom: "N", defaultTo: "kgf",
+    presets: [{ from: "kgf", to: "N", val: "10" }, { from: "kN", to: "tf", val: "10" }],
+    units: {
+      N: { name: "Ньютон", symbol: "Н", factor: 1 },
+      kN: { name: "Килоньютон", symbol: "кН", factor: 1000 },
+      MN: { name: "Меганьютон", symbol: "МН", factor: 1e6 },
+      dyn: { name: "Дина", symbol: "дин", factor: 1e-5 },
+      kgf: { name: "Килограмм-сила", symbol: "кгс", factor: 9.80665 },
+      tf: { name: "Тонна-сила", symbol: "тс", factor: 9806.65 },
+      lbf: { name: "Фунт-сила", symbol: "lbf", factor: 4.4482216152605 }
+    }
+  },
   length: {
     name: "📏 Длина", defaultFrom: "m", defaultTo: "ft",
-    presets: [{ from: "km", to: "mi", val: 10 }, { from: "in", to: "cm", val: 1 }, { from: "ft", to: "m", val: 6 }],
+    presets: [{ from: "km", to: "mi", val: "10" }, { from: "in", to: "cm", val: "1" }, { from: "ft", to: "m", val: "6" }],
     units: {
       nm: { name: "Нанометр", symbol: "нм", factor: 1e-9 }, um: { name: "Микрометр", symbol: "мкм", factor: 1e-6 }, mm: { name: "Миллиметр", symbol: "мм", factor: 0.001 },
       cm: { name: "Сантиметр", symbol: "см", factor: 0.01 }, dm: { name: "Дециметр", symbol: "дм", factor: 0.1 }, m: { name: "Метр", symbol: "м", factor: 1 },
       km: { name: "Километр", symbol: "км", factor: 1000 }, in: { name: "Дюйм", symbol: "in", factor: 0.0254 }, ft: { name: "Фут", symbol: "ft", factor: 0.3048 },
-      yd: { name: "Ярд", symbol: "yd", factor: 0.9144 }, mi: { name: "Миля", symbol: "mi", factor: 1609.344 }, nmi: { name: "Морская миля", symbol: "nmi", factor: 1852 },
-      au: { name: "Астроном. единица", symbol: "а.е.", factor: 149597870700 }, ly: { name: "Световой год", symbol: "св. год", factor: 9.4607304725808e15 }, pc: { name: "Парсек", symbol: "пк", factor: 3.0856775814913673e16 }
+      yd: { name: "Ярд", symbol: "yd", factor: 0.9144 }, mi: { name: "Миля", symbol: "mi", factor: 1609.344 }, nmi: { name: "Морская миля", symbol: "nmi", factor: 1852 }
     }
   },
   mass: {
     name: "⚖️ Масса", defaultFrom: "kg", defaultTo: "lb",
-    presets: [{ from: "lb", to: "kg", val: 1 }, { from: "oz_t", to: "g", val: 1 }, { from: "ct", to: "g", val: 5 }],
+    presets: [{ from: "lb", to: "kg", val: "1" }, { from: "oz_t", to: "g", val: "1" }, { from: "ct", to: "g", val: "5" }],
     units: {
-      mcg: { name: "Микрограмм", symbol: "мкг", factor: 1e-9 }, mg: { name: "Миллиграмм", symbol: "мг", factor: 1e-6 }, g: { name: "Грамм", symbol: "г", factor: 0.001 },
-      kg: { name: "Килограмм", symbol: "кг", factor: 1 }, q: { name: "Центнер", symbol: "ц", factor: 100 }, t: { name: "Тонна", symbol: "т", factor: 1000 },
-      ct: { name: "Карат", symbol: "кар", factor: 0.0002 }, gr: { name: "Гран", symbol: "gr", factor: 0.00006479891 }, oz: { name: "Унция", symbol: "oz", factor: 0.028349523125 },
-      oz_t: { name: "Тройская унция", symbol: "oz t", factor: 0.0311034768 }, lb: { name: "Фунт", symbol: "lb", factor: 0.45359237 }, st: { name: "Стоун", symbol: "st", factor: 6.35029318 },
-      ton_us: { name: "Короткая тонна (США)", symbol: "ton US", factor: 907.18474 }, ton_uk: { name: "Длинная тонна (Брит.)", symbol: "ton UK", factor: 1016.0469088 }
+      mg: { name: "Миллиграмм", symbol: "мг", factor: 1e-6 }, g: { name: "Грамм", symbol: "г", factor: 0.001 }, kg: { name: "Килограмм", symbol: "кг", factor: 1 },
+      q: { name: "Центнер", symbol: "ц", factor: 100 }, t: { name: "Тонна", symbol: "т", factor: 1000 }, ct: { name: "Карат", symbol: "кар", factor: 0.0002 },
+      oz: { name: "Унция", symbol: "oz", factor: 0.028349523125 }, oz_t: { name: "Тройская унция", symbol: "oz t", factor: 0.0311034768 },
+      lb: { name: "Фунт", symbol: "lb", factor: 0.45359237 }, st: { name: "Стоун", symbol: "st", factor: 6.35029318 }
     }
   },
  volume: {
     name: "🧪 Объем", defaultFrom: "l", defaultTo: "gal_us",
-    presets: [{ from: "gal_us", to: "l", val: 1 }, { from: "bbl", to: "l", val: 1 }, { from: "fl_oz_us", to: "ml", val: 8 }],
+    presets: [{ from: "gal_us", to: "l", val: "1" }, { from: "bbl", to: "l", val: "1" }],
     units: {
-      mm3: { name: "Куб. миллиметр", symbol: "мм³", factor: 1e-6 }, cm3: { name: "Куб. сантиметр", symbol: "см³", factor: 0.001 }, ml: { name: "Миллилитр", symbol: "мл", factor: 0.001 },
-      l: { name: "Литр", symbol: "л", factor: 1 }, m3: { name: "Куб. метр", symbol: "м³", factor: 1000 }, tsp: { name: "Чайная ложка", symbol: "ч.л.", factor: 0.005 },
-      tbsp: { name: "Столовая ложка", symbol: "ст.л.", factor: 0.015 }, fl_oz_us: { name: "Жидк. унция (США)", symbol: "fl oz US", factor: 0.0295735295625 },
-      fl_oz_uk: { name: "Жидк. унция (Брит.)", symbol: "fl oz UK", factor: 0.0284130625 }, cup_us: { name: "Чашка (США)", symbol: "cup", factor: 0.2365882365 },
-      pt_us: { name: "Пинта (США)", symbol: "pt US", factor: 0.473176473 }, pt_uk: { name: "Пинта (Брит.)", symbol: "pt UK", factor: 0.56826125 },
-      qt_us: { name: "Кварта (США)", symbol: "qt US", factor: 0.946352946 }, gal_us: { name: "Галлон (США)", symbol: "gal US", factor: 3.785411784 },
-      gal_uk: { name: "Галлон (Брит.)", symbol: "gal UK", factor: 4.54609 }, bbl: { name: "Баррель нефтяной", symbol: "bbl", factor: 158.987294928 }
+      ml: { name: "Миллилитр", symbol: "мл", factor: 0.001 }, l: { name: "Литр", symbol: "л", factor: 1 }, m3: { name: "Куб. метр", symbol: "м³", factor: 1000 },
+      tsp: { name: "Чайная ложка", symbol: "ч.л.", factor: 0.005 }, tbsp: { name: "Столовая ложка", symbol: "ст.л.", factor: 0.015 },
+      fl_oz_us: { name: "Жидк. унция (США)", symbol: "fl oz", factor: 0.0295735295625 }, pt_us: { name: "Пинта (США)", symbol: "pt US", factor: 0.473176473 },
+      gal_us: { name: "Галлон (США)", symbol: "gal US", factor: 3.785411784 }, gal_uk: { name: "Галлон (Брит.)", symbol: "gal UK", factor: 4.54609 }, bbl: { name: "Баррель нефтяной", symbol: "bbl", factor: 158.987294928 }
     }
   },
   area: {
-    name: "📐 Площадь", defaultFrom: "m2", defaultTo: "ft2",
-    presets: [{ from: "ha", to: "ar", val: 1 }, { from: "ac", to: "m2", val: 1 }, { from: "m2", to: "ft2", val: 100 }],
+    name: "🔲 Площадь", defaultFrom: "m2", defaultTo: "ft2",
+    presets: [{ from: "ha", to: "ar", val: "1" }, { from: "m2", to: "ft2", val: "100" }],
     units: {
-      mm2: { name: "Кв. миллиметр", symbol: "мм²", factor: 1e-6 }, cm2: { name: "Кв. сантиметр", symbol: "см²", factor: 0.0001 }, m2: { name: "Кв. метр", symbol: "м²", factor: 1 },
-      ar: { name: "Ар (сотка)", symbol: "ар", factor: 100 }, ha: { name: "Гектар", symbol: "га", factor: 10000 }, km2: { name: "Кв. километр", symbol: "км²", factor: 1e6 },
-      in2: { name: "Кв. дюйм", symbol: "in²", factor: 0.00064516 }, ft2: { name: "Кв. фут", symbol: "ft²", factor: 0.09290304 }, yd2: { name: "Кв. ярд", symbol: "yd²", factor: 0.83612736 },
-      ac: { name: "Акр", symbol: "ac", factor: 4046.8564224 }, mi2: { name: "Кв. миля", symbol: "mi²", factor: 2589988.110336 }
+      cm2: { name: "Кв. сантиметр", symbol: "см²", factor: 0.0001 }, m2: { name: "Кв. метр", symbol: "м²", factor: 1 }, ar: { name: "Ар (сотка)", symbol: "ар", factor: 100 },
+      ha: { name: "Гектар", symbol: "га", factor: 10000 }, km2: { name: "Кв. километр", symbol: "км²", factor: 1e6 }, ft2: { name: "Кв. фут", symbol: "ft²", factor: 0.09290304 }, ac: { name: "Акр", symbol: "ac", factor: 4046.8564224 }
     }
   },
   temp: {
-    name: "🌡️ Температура", isSpecial: true, defaultFrom: "C", defaultTo: "F",
-    presets: [{ from: "C", to: "F", val: 36.6 }, { from: "F", to: "C", val: 450 }, { from: "C", to: "K", val: 0 }],
+    name: "🌡️ Температура", specialType: "temp", defaultFrom: "C", defaultTo: "F",
+    presets: [{ from: "C", to: "F", val: "36.6" }, { from: "F", to: "C", val: "450" }],
     units: { C: { name: "Цельсий", symbol: "°C" }, F: { name: "Фаренгейт", symbol: "°F" }, K: { name: "Кельвин", symbol: "K" }, Re: { name: "Реомюр", symbol: "°Ré" }, Ra: { name: "Ранкин", symbol: "°R" } }
   },
   speed: {
     name: "🚀 Скорость", defaultFrom: "kmh", defaultTo: "ms",
-    presets: [{ from: "kmh", to: "mph", val: 100 }, { from: "kn", to: "kmh", val: 20 }, { from: "mach", to: "kmh", val: 1 }],
-    units: {
-      ms: { name: "Метр/сек", symbol: "м/с", factor: 1 }, kmh: { name: "Километр/час", symbol: "км/ч", factor: 1 / 3.6 }, mph: { name: "Миля/час", symbol: "mph", factor: 0.44704 },
-      kn: { name: "Узел", symbol: "kn", factor: 1852 / 3600 }, fps: { name: "Фут/сек", symbol: "ft/s", factor: 0.3048 }, mach: { name: "Число Маха", symbol: "M", factor: 340.29 }, c: { name: "Скорость света", symbol: "c", factor: 299792458 }
-    }
+    presets: [{ from: "kmh", to: "mph", val: "100" }, { from: "kn", to: "kmh", val: "20" }],
+    units: { ms: { name: "Метр/сек", symbol: "м/с", factor: 1 }, kmh: { name: "Километр/час", symbol: "км/ч", factor: 1 / 3.6 }, mph: { name: "Миля/час", symbol: "mph", factor: 0.44704 }, kn: { name: "Узел", symbol: "kn", factor: 1852 / 3600 }, mach: { name: "Число Маха", symbol: "M", factor: 340.29 } }
   },
   time: {
     name: "⏱️ Время", defaultFrom: "h", defaultTo: "min",
-    presets: [{ from: "d", to: "h", val: 1 }, { from: "y", to: "d", val: 1 }, { from: "h", to: "s", val: 1 }],
-    units: {
-      ns: { name: "Наносекунда", symbol: "нс", factor: 1e-9 }, us: { name: "Микросекунда", symbol: "мкс", factor: 1e-6 }, ms: { name: "Миллисекунда", symbol: "мс", factor: 0.001 },
-      s: { name: "Секунда", symbol: "с", factor: 1 }, min: { name: "Минута", symbol: "мин", factor: 60 }, h: { name: "Час", symbol: "ч", factor: 3600 },
-      d: { name: "Сутки", symbol: "сут", factor: 86400 }, wk: { name: "Неделя", symbol: "нед", factor: 604800 }, mo: { name: "Месяц (ср.)", symbol: "мес", factor: 2629746 },
-      y: { name: "Год", symbol: "год", factor: 31556952 }, cen: { name: "Век", symbol: "век", factor: 3155695200 }
-    }
+    presets: [{ from: "d", to: "h", val: "1" }, { from: "y", to: "d", val: "1" }],
+    units: { ms: { name: "Миллисекунда", symbol: "мс", factor: 0.001 }, s: { name: "Секунда", symbol: "с", factor: 1 }, min: { name: "Минута", symbol: "мин", factor: 60 }, h: { name: "Час", symbol: "ч", factor: 3600 }, d: { name: "Сутки", symbol: "сут", factor: 86400 }, wk: { name: "Неделя", symbol: "нед", factor: 604800 }, y: { name: "Год", symbol: "год", factor: 31556952 } }
   },
- data: {
+  data: {
     name: "💾 Данные", defaultFrom: "GB", defaultTo: "GiB",
-    presets: [{ from: "GB", to: "MB", val: 1 }, { from: "TB", to: "GiB", val: 1 }, { from: "MB", to: "Mbit", val: 100 }],
-    units: {
-      bit: { name: "Бит", symbol: "bit", factor: 1 }, B: { name: "Байт", symbol: "B", factor: 8 }, Kbit: { name: "Килобит (SI)", symbol: "Kbit", factor: 1e3 },
-      Mbit: { name: "Мегабит (SI)", symbol: "Mbit", factor: 1e6 }, Gbit: { name: "Гигабит (SI)", symbol: "Gbit", factor: 1e9 }, KB: { name: "Килобайт (10³)", symbol: "KB", factor: 8e3 },
-      MB: { name: "Мегабайт (10⁶)", symbol: "MB", factor: 8e6 }, GB: { name: "Гигабайт (10⁹)", symbol: "GB", factor: 8e9 }, TB: { name: "Терабайт (10¹²)", symbol: "TB", factor: 8e12 },
-      PB: { name: "Петабайт (10¹⁵)", symbol: "PB", factor: 8e15 }, KiB: { name: "Кибибайт (2¹⁰)", symbol: "KiB", factor: 8192 }, MiB: { name: "Мебибайт (2²⁰)", symbol: "MiB", factor: 8388608 },
-      GiB: { name: "Гибибайт (2³⁰)", symbol: "GiB", factor: 8589934592 }, TiB: { name: "Тебибайт (2⁴⁰)", symbol: "TiB", factor: 8796093022208 }
-    }
+    presets: [{ from: "GB", to: "MB", val: "1" }, { from: "MB", to: "Mbit", val: "100" }],
+    units: { bit: { name: "Бит", symbol: "bit", factor: 1 }, B: { name: "Байт", symbol: "B", factor: 8 }, Mbit: { name: "Мегабит (SI)", symbol: "Mbit", factor: 1e6 }, Gbit: { name: "Гигабит (SI)", symbol: "Gbit", factor: 1e9 }, KB: { name: "Килобайт (10³)", symbol: "KB", factor: 8e3 }, MB: { name: "Мегабайт (10⁶)", symbol: "MB", factor: 8e6 }, GB: { name: "Гигабайт (10⁹)", symbol: "GB", factor: 8e9 }, TB: { name: "Терабайт (10¹²)", symbol: "TB", factor: 8e12 }, MiB: { name: "Мебибайт (2²⁰)", symbol: "MiB", factor: 8388608 }, GiB: { name: "Гибибайт (2³⁰)", symbol: "GiB", factor: 8589934592 } }
   },
   pressure: {
     name: "🧭 Давление", defaultFrom: "bar", defaultTo: "psi",
-    presets: [{ from: "atm", to: "mmHg", val: 1 }, { from: "bar", to: "psi", val: 2.2 }, { from: "MPa", to: "bar", val: 1 }],
-    units: {
-      Pa: { name: "Паскаль", symbol: "Па", factor: 1 }, kPa: { name: "Килопаскаль", symbol: "кПа", factor: 1000 }, MPa: { name: "Мегапаскаль", symbol: "МПа", factor: 1e6 },
-      mbar: { name: "Миллибар", symbol: "мбар", factor: 100 }, bar: { name: "Бар", symbol: "бар", factor: 100000 }, atm: { name: "Атмосфера физ.", symbol: "атм", factor: 101325 },
-      at: { name: "Атмосфера тех.", symbol: "ат", factor: 98066.5 }, mmHg: { name: "Мм рт. ст.", symbol: "мм рт. ст.", factor: 133.322387415 }, psi: { name: "Фунт/кв. дюйм", symbol: "psi", factor: 6894.757293168 }
-    }
+    presets: [{ from: "atm", to: "mmHg", val: "1" }, { from: "bar", to: "psi", val: "2.2" }],
+    units: { Pa: { name: "Паскаль", symbol: "Па", factor: 1 }, kPa: { name: "Килопаскаль", symbol: "кПа", factor: 1000 }, MPa: { name: "Мегапаскаль", symbol: "МПа", factor: 1e6 }, bar: { name: "Бар", symbol: "бар", factor: 100000 }, atm: { name: "Атмосфера физ.", symbol: "атм", factor: 101325 }, mmHg: { name: "Мм рт. ст.", symbol: "мм рт. ст.", factor: 133.322387415 }, psi: { name: "Фунт/кв. дюйм", symbol: "psi", factor: 6894.757293168 } }
   },
   energy: {
     name: "⚡ Энергия", defaultFrom: "kcal", defaultTo: "kJ",
-    presets: [{ from: "kcal", to: "kJ", val: 100 }, { from: "kWh", to: "MJ", val: 1 }, { from: "eV", to: "J", val: 1 }],
-    units: {
-      J: { name: "Джоуль", symbol: "Дж", factor: 1 }, kJ: { name: "Килоджоуль", symbol: "кДж", factor: 1000 }, MJ: { name: "Мегаджоуль", symbol: "МДж", factor: 1e6 },
-      cal: { name: "Калория", symbol: "кал", factor: 4.184 }, kcal: { name: "Килокалория", symbol: "ккал", factor: 4184 }, Wh: { name: "Ватт-час", symbol: "Вт·ч", factor: 3600 },
-      kWh: { name: "Киловатт-час", symbol: "кВт·ч", factor: 3.6e6 }, BTU: { name: "Брит. тепл. ед.", symbol: "BTU", factor: 1055.05585262 }, eV: { name: "Электронвольт", symbol: "эВ", factor: 1.602176634e-19 }
-    }
+    presets: [{ from: "kcal", to: "kJ", val: "100" }, { from: "kWh", to: "MJ", val: "1" }],
+    units: { J: { name: "Джоуль", symbol: "Дж", factor: 1 }, kJ: { name: "Килоджоуль", symbol: "кДж", factor: 1000 }, MJ: { name: "Мегаджоуль", symbol: "МДж", factor: 1e6 }, cal: { name: "Калория", symbol: "кал", factor: 4.184 }, kcal: { name: "Килокалория", symbol: "ккал", factor: 4184 }, Wh: { name: "Ватт-час", symbol: "Вт·ч", factor: 3600 }, kWh: { name: "Киловатт-час", symbol: "кВт·ч", factor: 3.6e6 } }
   },
   power: {
     name: "⚙️ Мощность", defaultFrom: "kW", defaultTo: "hp_m",
-    presets: [{ from: "hp_m", to: "kW", val: 150 }, { from: "kW", to: "W", val: 2.5 }],
-    units: { W: { name: "Ватт", symbol: "Вт", factor: 1 }, kW: { name: "Киловатт", symbol: "кВт", factor: 1000 }, MW: { name: "Мегаватт", symbol: "МВт", factor: 1e6 }, hp_m: { name: "Лошадиная сила (метр.)", symbol: "л.с.", factor: 735.49875 }, hp_i: { name: "Лошадиная сила (мех.)", symbol: "hp", factor: 745.69987158227 } }
+    presets: [{ from: "hp_m", to: "kW", val: "150" }],
+    units: { W: { name: "Ватт", symbol: "Вт", factor: 1 }, kW: { name: "Киловатт", symbol: "кВт", factor: 1000 }, MW: { name: "Мегаватт", symbol: "МВт", factor: 1e6 }, hp_m: { name: "Лошадиная сила", symbol: "л.с.", factor: 735.49875 } }
   }
 };
-
 let currentCat = "currency";
 let lastEdited = "from";
+let favorites = [];
+let historyData = JSON.parse(localStorage.getItem("omniconvert_history_v2") || "[]");
+
 const categoryTabs = document.getElementById("categoryTabs");
 const fromUnitSel = document.getElementById("fromUnit");
 const toUnitSel = document.getElementById("toUnit");
@@ -258,12 +344,28 @@ const fromInput = document.getElementById("fromInput");
 const toInput = document.getElementById("toInput");
 const fromSymbol = document.getElementById("fromSymbol");
 const toSymbol = document.getElementById("toSymbol");
+const calcPreview = document.getElementById("calcPreview");
 const allUnitsGrid = document.getElementById("allUnitsGrid");
 const quickPresets = document.getElementById("quickPresets");
+const favBar = document.getElementById("favBar");
+const favBtn = document.getElementById("favBtn");
 const currencyBar = document.getElementById("currencyBar");
 const currencyStatus = document.getElementById("currencyStatus");
 const globalSearch = document.getElementById("globalSearch");
 const searchResults = document.getElementById("searchResults");
+
+function evalMath(str) {
+  if (!str) return NaN;
+  const cleaned = String(str).replace(/,/g, ".").replace(/\s+/g, "");
+  if (/^[+-]?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(cleaned)) return parseFloat(cleaned);
+  if (!/^[0-9+\-*/().]+$/.test(cleaned)) return NaN;
+  try {
+    const res = Function('"use strict"; return (' + cleaned + ')')();
+    return (typeof res === "number" && isFinite(res)) ? res : NaN;
+  } catch (e) {
+    return NaN;
+  }
+}
 
 function formatNumber(num) {
   if (!isFinite(num) || isNaN(num)) return "";
@@ -288,46 +390,175 @@ function convertTemp(val, from, to) {
   if (to === "Ra") return (c + 273.15) * (9 / 5);
 }
 
-function convertValue(val, catKey, fromKey, toKey) {
-  const cat = DATA[catKey];
-  if (cat.isSpecial) return convertTemp(val, fromKey, toKey);
-  if (catKey === "currency") return (val / cat.units[fromKey].rate) * cat.units[toKey].rate;
-  return (val * cat.units[fromKey].factor) / cat.units[toKey].factor;
+function convertFuel(val, from, to) {
+  if (val <= 0) return 0;
+  if (from === to) return val;
+  let l100;
+  if (from === "l100km") l100 = val;
+  else if (from === "kml") l100 = 100 / val;
+  else if (from === "mpg_us") l100 = 235.214583 / val;
+  else if (from === "mpg_uk") l100 = 282.480936 / val;
+  if (to === "l100km") return l100;
+  if (to === "kml") return 100 / l100;
+  if (to === "mpg_us") return 235.214583 / l100;
+  if (to === "mpg_uk") return 282.480936 / l100;
 }
+
+function convertShoes(rawStr, from, to) {
+  const num = parseFloat(String(rawStr).replace(",", "."));
+  if (isNaN(num)) return "";
+  let bestRow = SHOE_TABLE[0];
+  let minDiff = Infinity;
+  SHOE_TABLE.forEach(row => {
+    const diff = Math.abs(parseFloat(row[from]) - num);
+    if (diff < minDiff) { minDiff = diff; bestRow = row; }
+  });
+  return bestRow[to];
+}
+
+function convertRadix(rawStr, from, to) {
+  const clean = String(rawStr).trim().replace(/^0x/i, "").replace(/^0b/i, "");
+  if (!clean) return "";
+  const fromBase = DATA.radix.units[from].base;
+  const toBase = DATA.radix.units[to].base;
+  const parsed = parseInt(clean, fromBase);
+  if (isNaN(parsed)) return "Ошибка";
+  return parsed.toString(toBase).toUpperCase();
+}
+function convertValue(rawStr, catKey, fromKey, toKey) {
+  const cat = DATA[catKey];
+  if (cat.specialType === "shoes") return convertShoes(rawStr, fromKey, toKey);
+  if (cat.specialType === "radix") return convertRadix(rawStr, fromKey, toKey);
+  const val = evalMath(rawStr);
+  if (isNaN(val)) return "";
+  if (cat.specialType === "temp") return formatNumber(convertTemp(val, fromKey, toKey));
+  if (cat.specialType === "fuel") return formatNumber(convertFuel(val, fromKey, toKey));
+  if (catKey === "currency") return formatNumber((val / cat.units[fromKey].rate) * cat.units[toKey].rate);
+  return formatNumber((val * cat.units[fromKey].factor) / cat.units[toKey].factor);
+}
+
 function calculate() {
   const fromKey = fromUnitSel.value;
   const toKey = toUnitSel.value;
   const cat = DATA[currentCat];
   fromSymbol.textContent = cat.units[fromKey].symbol;
   toSymbol.textContent = cat.units[toKey].symbol;
-  let baseSourceVal, baseSourceUnit;
+  updateFavStar();
+
   if (lastEdited === "from") {
-    const val = parseFloat(fromInput.value);
-    if (isNaN(val)) { toInput.value = ""; renderAllUnits(0, fromKey); return; }
-    toInput.value = formatNumber(convertValue(val, currentCat, fromKey, toKey));
-    baseSourceVal = val; baseSourceUnit = fromKey;
+    const raw = fromInput.value;
+    const evaluated = (cat.specialType === "radix" || cat.specialType === "shoes") ? NaN : evalMath(raw);
+    calcPreview.textContent = (!isNaN(evaluated) && /[+\-*/]/.test(raw)) ? `= ${formatNumber(evaluated)}` : "";
+    toInput.value = convertValue(raw, currentCat, fromKey, toKey);
+    renderAllUnits(raw, fromKey);
   } else {
-    const val = parseFloat(toInput.value);
-    if (isNaN(val)) { fromInput.value = ""; renderAllUnits(0, toKey); return; }
-    fromInput.value = formatNumber(convertValue(val, currentCat, toKey, fromKey));
-    baseSourceVal = val; baseSourceUnit = toKey;
+    calcPreview.textContent = "";
+    const raw = toInput.value;
+    fromInput.value = convertValue(raw, currentCat, toKey, fromKey);
+    renderAllUnits(raw, toKey);
   }
-  renderAllUnits(baseSourceVal, baseSourceUnit);
 }
 
-function renderAllUnits(sourceVal, sourceUnitKey) {
+function renderAllUnits(sourceRaw, sourceUnitKey) {
   const cat = DATA[currentCat];
   allUnitsGrid.innerHTML = "";
   Object.entries(cat.units).forEach(([key, unit]) => {
-    const converted = convertValue(sourceVal, currentCat, sourceUnitKey, key);
+    const converted = convertValue(sourceRaw, currentCat, sourceUnitKey, key);
     const card = document.createElement("div");
     card.className = "all-card";
-    card.innerHTML = `<div class="all-card-val">${formatNumber(converted)} ${unit.symbol}</div><div class="all-card-name">${unit.name}</div>`;
+    card.innerHTML = `<div class="all-card-val">${converted || "0"} ${unit.symbol}</div><div class="all-card-name">${unit.name}</div>`;
     card.onclick = () => { haptic("light"); toUnitSel.value = key; lastEdited = "from"; calculate(); };
     allUnitsGrid.appendChild(card);
   });
 }
 
+function loadFavorites() {
+  if (tg && tg.CloudStorage) {
+    tg.CloudStorage.getItem("fav_pairs", (err, val) => {
+      if (!err && val) {
+        try { favorites = JSON.parse(val); } catch (e) { favorites = []; }
+      } else {
+        favorites = JSON.parse(localStorage.getItem("omniconvert_favs_v2") || "[]");
+      }
+      renderFavorites();
+      updateFavStar();
+    });
+  } else {
+    favorites = JSON.parse(localStorage.getItem("omniconvert_favs_v2") || "[]");
+    renderFavorites();
+    updateFavStar();
+  }
+}
+
+function saveFavorites() {
+  const str = JSON.stringify(favorites);
+  localStorage.setItem("omniconvert_favs_v2", str);
+  if (tg && tg.CloudStorage) {
+    tg.CloudStorage.setItem("fav_pairs", str);
+  }
+  renderFavorites();
+  updateFavStar();
+}
+
+function updateFavStar() {
+  const exists = favorites.some(f => f.cat === currentCat && f.from === fromUnitSel.value && f.to === toUnitSel.value);
+  favBtn.textContent = exists ? "★" : "☆";
+  favBtn.classList.toggle("starred", exists);
+}
+
+function renderFavorites() {
+  favBar.innerHTML = "";
+  if (favorites.length === 0) { favBar.style.display = "none"; return; }
+  favBar.style.display = "flex";
+  favorites.forEach((f, idx) => {
+    const cat = DATA[f.cat];
+    if (!cat || !cat.units[f.from] || !cat.units[f.to]) return;
+    const chip = document.createElement("button");
+    chip.className = "chip fav";
+    chip.textContent = `★ ${cat.units[f.from].symbol} → ${cat.units[f.to].symbol}`;
+    chip.onclick = () => { haptic("light"); selectCategory(f.cat, f.from, f.to); };
+    favBar.appendChild(chip);
+  });
+}
+
+function saveToHistory() {
+  const fromVal = fromInput.value.trim();
+  const toVal = toInput.value.trim();
+  if (!fromVal || !toVal || toVal === "Ошибка") return;
+  const cat = DATA[currentCat];
+  const entry = {
+    cat: currentCat, from: fromUnitSel.value, to: toUnitSel.value,
+    fromVal, toVal,
+    label: `${fromVal} ${cat.units[fromUnitSel.value].symbol} = ${toVal} ${cat.units[toUnitSel.value].symbol}`,
+    catName: cat.name
+  };
+  if (historyData.length > 0 && historyData[0].label === entry.label) return;
+  historyData.unshift(entry);
+  if (historyData.length > 10) historyData.pop();
+  localStorage.setItem("omniconvert_history_v2", JSON.stringify(historyData));
+  renderHistory();
+}
+
+function renderHistory() {
+  const sec = document.getElementById("historySection");
+  const list = document.getElementById("historyList");
+  if (historyData.length === 0) { sec.style.display = "none"; return; }
+  sec.style.display = "block";
+  list.innerHTML = "";
+  historyData.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "history-item";
+    row.innerHTML = `<strong>${item.label}</strong><small>${item.catName}</small>`;
+    row.onclick = () => {
+      haptic("light");
+      selectCategory(item.cat, item.from, item.to);
+      fromInput.value = item.fromVal;
+      lastEdited = "from";
+      calculate();
+    };
+    list.appendChild(row);
+  });
+}
 function selectCategory(catKey, customFrom = null, customTo = null) {
   currentCat = catKey;
   const cat = DATA[catKey];
@@ -345,7 +576,7 @@ function selectCategory(catKey, customFrom = null, customTo = null) {
   if (cat.presets) {
     cat.presets.forEach(p => {
       const chip = document.createElement("button");
-      chip.className = "preset-chip";
+      chip.className = "chip";
       chip.textContent = `${p.val} ${cat.units[p.from].symbol} → ${cat.units[p.to].symbol}`;
       chip.onclick = () => { haptic("light"); fromUnitSel.value = p.from; toUnitSel.value = p.to; fromInput.value = p.val; lastEdited = "from"; calculate(); };
       quickPresets.appendChild(chip);
@@ -356,7 +587,7 @@ function selectCategory(catKey, customFrom = null, customTo = null) {
 }
 
 async function fetchLiveRates(force = false) {
-  const CACHE_KEY = "omniconvert_tma_rates_v1";
+  const CACHE_KEY = "omniconvert_tma_rates_v2";
   const cached = localStorage.getItem(CACHE_KEY);
   if (!force && cached) {
     const parsed = JSON.parse(cached);
@@ -442,26 +673,69 @@ fromInput.addEventListener("input", () => { lastEdited = "from"; calculate(); })
 toInput.addEventListener("input", () => { lastEdited = "to"; calculate(); });
 fromUnitSel.addEventListener("change", () => { haptic("light"); lastEdited = "from"; calculate(); });
 toUnitSel.addEventListener("change", () => { haptic("light"); lastEdited = "from"; calculate(); });
+
 document.getElementById("swapBtn").addEventListener("click", () => {
   haptic("medium");
   const temp = fromUnitSel.value; fromUnitSel.value = toUnitSel.value; toUnitSel.value = temp;
   lastEdited = "from"; calculate();
 });
+
+favBtn.addEventListener("click", () => {
+  haptic("medium");
+  const item = { cat: currentCat, from: fromUnitSel.value, to: toUnitSel.value };
+  const idx = favorites.findIndex(f => f.cat === item.cat && f.from === item.from && f.to === item.to);
+  if (idx >= 0) favorites.splice(idx, 1);
+  else favorites.unshift(item);
+  saveFavorites();
+});
+
+document.getElementById("saveHistoryBtn").addEventListener("click", () => {
+  saveToHistory();
+  haptic("success");
+});
+
+document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+  historyData = [];
+  localStorage.removeItem("omniconvert_history_v2");
+  renderHistory();
+  haptic("light");
+});
+
+document.getElementById("shareBtn").addEventListener("click", () => {
+  const fromVal = fromInput.value.trim();
+  const toVal = toInput.value.trim();
+  if (!fromVal || !toVal || toVal === "Ошибка") return;
+  const cat = DATA[currentCat];
+  const text = `${fromVal} ${cat.units[fromUnitSel.value].symbol} = ${toVal} ${cat.units[toUnitSel.value].symbol}`;
+  saveToHistory();
+  haptic("light");
+  if (tg && tg.switchInlineQuery) {
+    tg.switchInlineQuery(text, ["users", "groups", "channels"]);
+  } else {
+    navigator.clipboard.writeText(text);
+    alert("Скопировано для отправки: " + text);
+  }
+});
+
 document.getElementById("refreshRatesBtn").addEventListener("click", () => { haptic("light"); fetchLiveRates(true); });
 document.querySelectorAll(".copy-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     const target = document.getElementById(btn.dataset.target);
     if (!target.value) return;
     navigator.clipboard.writeText(target.value);
+    saveToHistory();
     haptic("success");
     const oldText = btn.textContent; btn.textContent = "✓";
     setTimeout(() => btn.textContent = oldText, 1200);
   });
 });
 
+loadFavorites();
+renderHistory();
 selectCategory("currency");
 fetchLiveRates();
 </script>
 </body>
 </html>
+
 
