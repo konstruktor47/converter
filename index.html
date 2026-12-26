@@ -9,7 +9,6 @@
     :root {
       --bg: var(--tg-theme-secondary-bg-color, #f4f6f9);
       --surface: var(--tg-theme-bg-color, #ffffff);
-      --surface-hover: var(--tg-theme-section-bg-color, #f8fafc);
       --border: var(--tg-theme-section-separator-color, #e2e8f0);
       --text: var(--tg-theme-text-color, #0f172a);
       --text-muted: var(--tg-theme-hint-color, #64748b);
@@ -18,350 +17,49 @@
       --accent: var(--tg-theme-accent-text-color, #2563eb);
       --radius: 14px;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding-bottom: calc(24px + env(safe-area-inset-bottom));
-      overflow-x: hidden;
-    }
-
-    .container {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 0 14px;
-    }
-
-    header {
-      padding: 12px 0;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 50;
-    }
-
-    .search-box {
-      position: relative;
-      width: 100%;
-    }
-
-    .search-box input {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.95rem;
-      outline: none;
-    }
-
-    .search-box input::placeholder {
-      color: var(--text-muted);
-    }
-
-    .search-box input:focus {
-      border-color: var(--primary);
-    }
-
-    .search-results {
-      position: absolute;
-      top: calc(100% + 6px);
-      left: 0;
-      right: 0;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
-      max-height: 280px;
-      overflow-y: auto;
-      display: none;
-      z-index: 100;
-    }
-
-    .search-results.active {
-      display: block;
-    }
-
-    .search-item {
-      padding: 11px 14px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.9rem;
-    }
-
-    .search-item:last-child {
-      border-bottom: none;
-    }
-
-    .search-item:active {
-      background: var(--bg);
-    }
-
-    .search-item small {
-      color: var(--text-muted);
-      font-size: 0.78rem;
-    }
-
-    .categories {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 14px 0 8px;
-      scrollbar-width: none;
-    }
-
-    .categories::-webkit-scrollbar {
-      display: none;
-    }
-
-    .cat-btn {
-      padding: 8px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: 0.15s;
-    }
-
-    .cat-btn.active {
-      background: var(--primary);
-      color: var(--primary-text);
-      border-color: var(--primary);
-    }
-
-    .currency-bar {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 10px;
-      margin-top: 8px;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      gap: 8px;
-    }
-
-    .currency-bar.visible {
-      display: flex;
-    }
-
-    .refresh-btn {
-      background: transparent;
-      color: var(--accent);
-      border: 1px solid var(--border);
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 0.78rem;
-      white-space: nowrap;
-    }
-
-    .presets {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding: 10px 0 4px;
-      scrollbar-width: none;
-    }
-
-    .presets::-webkit-scrollbar {
-      display: none;
-    }
-
-    .preset-chip {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 5px 11px;
-      border-radius: 16px;
-      font-size: 0.8rem;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-
-    .preset-chip:active {
-      border-color: var(--primary);
-      color: var(--accent);
-    }
-
-    .converter-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-      position: relative;
-    }
-
-    .box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .box-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    select.unit-select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.95rem;
-      font-weight: 600;
-      outline: none;
-    }
-
-    .input-wrapper {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .value-input {
-      width: 100%;
-      padding: 12px 68px 12px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 1.5rem;
-      font-weight: 700;
-      outline: none;
-    }
-
-    .value-input:focus {
-      border-color: var(--primary);
-    }
-
-    .copy-btn {
-      position: absolute;
-      right: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--accent);
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .swap-row {
-      display: flex;
-      justify-content: center;
-      margin: -14px 0;
-      z-index: 10;
-    }
-
-    .swap-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--primary);
-      color: var(--primary-text);
-      font-size: 1.15rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
-    }
-
-    .swap-btn:active {
-      transform: scale(0.94);
-    }
-
-    .all-units-section {
-      margin-top: 22px;
-    }
-
-    .section-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    .all-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    @media (max-width: 380px) {
-      .all-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .all-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .all-card:active {
-      border-color: var(--primary);
-    }
-
-    .all-card-val {
-      font-size: 1.02rem;
-      font-weight: 700;
-      color: var(--text);
-      word-break: break-all;
-    }
-
-    .all-card-name {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background-color: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: calc(24px + env(safe-area-inset-bottom)); overflow-x: hidden; }
+    .container { max-width: 680px; margin: 0 auto; padding: 0 14px; }
+    header { padding: 12px 0; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50; }
+    .search-box { position: relative; width: 100%; }
+    .search-box input { width: 100%; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem; outline: none; }
+    .search-box input::placeholder { color: var(--text-muted); }
+    .search-box input:focus { border-color: var(--primary); }
+    .search-results { position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); max-height: 280px; overflow-y: auto; display: none; z-index: 100; }
+    .search-results.active { display: block; }
+    .search-item { padding: 11px 14px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+    .search-item:last-child { border-bottom: none; }
+    .search-item small { color: var(--text-muted); font-size: 0.78rem; }
+    .categories { display: flex; gap: 8px; overflow-x: auto; padding: 14px 0 8px; scrollbar-width: none; }
+    .categories::-webkit-scrollbar { display: none; }
+    .cat-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-weight: 600; font-size: 0.88rem; cursor: pointer; white-space: nowrap; }
+    .cat-btn.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+    .currency-bar { display: none; align-items: center; justify-content: space-between; background: var(--surface); border: 1px solid var(--border); padding: 8px 12px; border-radius: 10px; margin-top: 8px; font-size: 0.8rem; color: var(--text-muted); gap: 8px; }
+    .currency-bar.visible { display: flex; }
+    .refresh-btn { background: transparent; color: var(--accent); border: 1px solid var(--border); padding: 5px 10px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.78rem; white-space: nowrap; }
+    .presets { display: flex; gap: 6px; overflow-x: auto; padding: 10px 0 4px; scrollbar-width: none; }
+    .presets::-webkit-scrollbar { display: none; }
+    .preset-chip { background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); padding: 5px 11px; border-radius: 16px; font-size: 0.8rem; white-space: nowrap; cursor: pointer; }
+   .converter-stack { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; position: relative; }
+    .box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .box-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    select.unit-select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem; font-weight: 600; outline: none; }
+    .input-wrapper { position: relative; display: flex; align-items: center; }
+    .value-input { width: 100%; padding: 12px 68px 12px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 1.5rem; font-weight: 700; outline: none; }
+    .value-input:focus { border-color: var(--primary); }
+    .copy-btn { position: absolute; right: 8px; background: var(--surface); border: 1px solid var(--border); color: var(--accent); padding: 6px 10px; border-radius: 8px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .swap-row { display: flex; justify-content: center; margin: -14px 0; z-index: 10; }
+    .swap-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--primary); color: var(--primary-text); font-size: 1.15rem; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15); }
+    .all-units-section { margin-top: 22px; }
+    .section-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .all-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (max-width: 380px) { .all-grid { grid-template-columns: 1fr; } }
+    .all-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 11px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; }
+    .all-card-val { font-size: 1.02rem; font-weight: 700; color: var(--text); word-break: break-all; }
+    .all-card-name { font-size: 0.78rem; color: var(--text-muted); }
   </style>
 </head>
 <body>
-
 <header>
   <div class="container">
     <div class="search-box">
@@ -370,39 +68,25 @@
     </div>
   </div>
 </header>
-
 <main class="container">
   <div class="categories" id="categoryTabs"></div>
-
   <div class="currency-bar" id="currencyBar">
     <span id="currencyStatus">Загрузка курсов...</span>
     <button class="refresh-btn" id="refreshRatesBtn">↻ Обновить</button>
   </div>
-
   <div class="presets" id="quickPresets"></div>
-
   <div class="converter-stack">
     <div class="box">
-      <div class="box-header">
-        <span>Из</span>
-        <span id="fromSymbol"></span>
-      </div>
+      <div class="box-header"><span>Из</span><span id="fromSymbol"></span></div>
       <select class="unit-select" id="fromUnit"></select>
       <div class="input-wrapper">
         <input type="number" inputmode="decimal" class="value-input" id="fromInput" value="1" placeholder="0" />
         <button class="copy-btn" data-target="fromInput">Копия</button>
       </div>
     </div>
-
-    <div class="swap-row">
-      <button class="swap-btn" id="swapBtn" title="Поменять местами">⇅</button>
-    </div>
-
+    <div class="swap-row"><button class="swap-btn" id="swapBtn" title="Поменять местами">⇅</button></div>
     <div class="box">
-      <div class="box-header">
-        <span>В</span>
-        <span id="toSymbol"></span>
-      </div>
+      <div class="box-header"><span>В</span><span id="toSymbol"></span></div>
       <select class="unit-select" id="toUnit"></select>
       <div class="input-wrapper">
         <input type="number" inputmode="decimal" class="value-input" id="toInput" placeholder="0" />
@@ -410,17 +94,374 @@
       </div>
     </div>
   </div>
-
   <section class="all-units-section">
     <div class="section-title">Все значения в категории</div>
     <div class="all-grid" id="allUnitsGrid"></div>
   </section>
 </main>
-
 <script>
-  // === ИНИЦИАЛИЗАЦИЯ TELEGRAM WEB APP ===
-  const tg = window.Telegram && window.Telegram.WebApp;
+const tg = window.Telegram && window.Telegram.WebApp;
+function haptic(type = "light") {
+  if (tg && tg.HapticFeedback) {
+    if (type === "success") tg.HapticFeedback.notificationOccurred("success");
+    else tg.HapticFeedback.impactOccurred(type);
+  }
+}
+if (tg) {
+  tg.ready();
+  tg.expand();
+  const syncHeaderColor = () => {
+    if (tg.themeParams && tg.themeParams.bg_color) tg.setHeaderColor(tg.themeParams.bg_color);
+    if (tg.themeParams && tg.themeParams.secondary_bg_color) tg.setBackgroundColor(tg.themeParams.secondary_bg_color);
+  };
+  syncHeaderColor();
+  tg.onEvent("themeChanged", syncHeaderColor);
+  tg.MainButton.setText("Скопировать результат");
+  tg.MainButton.show();
+  tg.MainButton.onClick(() => {
+    const val = document.getElementById("toInput").value;
+    const sym = document.getElementById("toSymbol").textContent;
+    if (!val) return;
+    navigator.clipboard.writeText(`${val} ${sym}`.trim());
+    haptic("success");
+    tg.MainButton.setText("✓ Скопировано в буфер!");
+    setTimeout(() => tg.MainButton.setText("Скопировать результат"), 1500);
+  });
+}
+const DATA = {
+  currency: {
+    name: "💱 Валюты", defaultFrom: "USD", defaultTo: "RUB",
+    presets: [{ from: "USD", to: "RUB", val: 100 }, { from: "EUR", to: "RUB", val: 100 }, { from: "CNY", to: "RUB", val: 1000 }, { from: "BTC", to: "USD", val: 1 }, { from: "USDT", to: "RUB", val: 100 }],
+    units: {
+      USD: { name: "Доллар США (USD)", symbol: "$", rate: 1 }, EUR: { name: "Евро (EUR)", symbol: "€", rate: 0.92 }, RUB: { name: "Российский рубль (RUB)", symbol: "₽", rate: 92.5 },
+      CNY: { name: "Китайский юань (CNY)", symbol: "¥", rate: 7.24 }, GBP: { name: "Фунт стерлингов (GBP)", symbol: "£", rate: 0.79 }, JPY: { name: "Японская иена (JPY)", symbol: "¥", rate: 154.0 },
+      KZT: { name: "Казахстанский тенге (KZT)", symbol: "₸", rate: 485.0 }, BYN: { name: "Белорусский рубль (BYN)", symbol: "Br", rate: 3.28 }, TRY: { name: "Турецкая лира (TRY)", symbol: "₺", rate: 34.2 },
+      AED: { name: "Дирхам ОАЭ (AED)", symbol: "د.إ", rate: 3.67 }, CHF: { name: "Швейцарский франк (CHF)", symbol: "CHF", rate: 0.88 }, CAD: { name: "Канадский доллар (CAD)", symbol: "C$", rate: 1.39 },
+      AUD: { name: "Австралийский доллар (AUD)", symbol: "A$", rate: 1.52 }, KRW: { name: "Южнокорейская вона (KRW)", symbol: "₩", rate: 1380.0 }, INR: { name: "Индийская рупия (INR)", symbol: "₹", rate: 84.0 },
+      BRL: { name: "Бразильский реал (BRL)", symbol: "R$", rate: 5.75 }, UAH: { name: "Украинская гривна (UAH)", symbol: "₴", rate: 41.3 }, GEL: { name: "Грузинский лари (GEL)", symbol: "₾", rate: 2.72 },
+      AMD: { name: "Армянский драм (AMD)", symbol: "֏", rate: 387.0 }, UZS: { name: "Узбекский сум (UZS)", symbol: "so'm", rate: 12800.0 }, THB: { name: "Тайский бат (THB)", symbol: "฿", rate: 33.8 },
+      VND: { name: "Вьетнамский донг (VND)", symbol: "₫", rate: 25300.0 }, PLN: { name: "Польский злотый (PLN)", symbol: "zł", rate: 4.02 }, SEK: { name: "Шведская крона (SEK)", symbol: "kr", rate: 10.6 },
+      NOK: { name: "Норвежская крона (NOK)", symbol: "kr", rate: 10.9 }, SGD: { name: "Сингапурский доллар (SGD)", symbol: "S$", rate: 1.34 }, HKD: { name: "Гонконгский доллар (HKD)", symbol: "HK$", rate: 7.77 },
+      ILS: { name: "Израильский шекель (ILS)", symbol: "₪", rate: 3.72 }, USDT: { name: "Tether (USDT)", symbol: "USDT", rate: 1 }, BTC: { name: "Bitcoin (BTC)", symbol: "₿", rate: 0.000011 }, ETH: { name: "Ethereum (ETH)", symbol: "Ξ", rate: 0.00032 }
+    }
+  },
+  length: {
+    name: "📏 Длина", defaultFrom: "m", defaultTo: "ft",
+    presets: [{ from: "km", to: "mi", val: 10 }, { from: "in", to: "cm", val: 1 }, { from: "ft", to: "m", val: 6 }],
+    units: {
+      nm: { name: "Нанометр", symbol: "нм", factor: 1e-9 }, um: { name: "Микрометр", symbol: "мкм", factor: 1e-6 }, mm: { name: "Миллиметр", symbol: "мм", factor: 0.001 },
+      cm: { name: "Сантиметр", symbol: "см", factor: 0.01 }, dm: { name: "Дециметр", symbol: "дм", factor: 0.1 }, m: { name: "Метр", symbol: "м", factor: 1 },
+      km: { name: "Километр", symbol: "км", factor: 1000 }, in: { name: "Дюйм", symbol: "in", factor: 0.0254 }, ft: { name: "Фут", symbol: "ft", factor: 0.3048 },
+      yd: { name: "Ярд", symbol: "yd", factor: 0.9144 }, mi: { name: "Миля", symbol: "mi", factor: 1609.344 }, nmi: { name: "Морская миля", symbol: "nmi", factor: 1852 },
+      au: { name: "Астроном. единица", symbol: "а.е.", factor: 149597870700 }, ly: { name: "Световой год", symbol: "св. год", factor: 9.4607304725808e15 }, pc: { name: "Парсек", symbol: "пк", factor: 3.0856775814913673e16 }
+    }
+  },
+  mass: {
+    name: "⚖️ Масса", defaultFrom: "kg", defaultTo: "lb",
+    presets: [{ from: "lb", to: "kg", val: 1 }, { from: "oz_t", to: "g", val: 1 }, { from: "ct", to: "g", val: 5 }],
+    units: {
+      mcg: { name: "Микрограмм", symbol: "мкг", factor: 1e-9 }, mg: { name: "Миллиграмм", symbol: "мг", factor: 1e-6 }, g: { name: "Грамм", symbol: "г", factor: 0.001 },
+      kg: { name: "Килограмм", symbol: "кг", factor: 1 }, q: { name: "Центнер", symbol: "ц", factor: 100 }, t: { name: "Тонна", symbol: "т", factor: 1000 },
+      ct: { name: "Карат", symbol: "кар", factor: 0.0002 }, gr: { name: "Гран", symbol: "gr", factor: 0.00006479891 }, oz: { name: "Унция", symbol: "oz", factor: 0.028349523125 },
+      oz_t: { name: "Тройская унция", symbol: "oz t", factor: 0.0311034768 }, lb: { name: "Фунт", symbol: "lb", factor: 0.45359237 }, st: { name: "Стоун", symbol: "st", factor: 6.35029318 },
+      ton_us: { name: "Короткая тонна (США)", symbol: "ton US", factor: 907.18474 }, ton_uk: { name: "Длинная тонна (Брит.)", symbol: "ton UK", factor: 1016.0469088 }
+    }
+  },
+ volume: {
+    name: "🧪 Объем", defaultFrom: "l", defaultTo: "gal_us",
+    presets: [{ from: "gal_us", to: "l", val: 1 }, { from: "bbl", to: "l", val: 1 }, { from: "fl_oz_us", to: "ml", val: 8 }],
+    units: {
+      mm3: { name: "Куб. миллиметр", symbol: "мм³", factor: 1e-6 }, cm3: { name: "Куб. сантиметр", symbol: "см³", factor: 0.001 }, ml: { name: "Миллилитр", symbol: "мл", factor: 0.001 },
+      l: { name: "Литр", symbol: "л", factor: 1 }, m3: { name: "Куб. метр", symbol: "м³", factor: 1000 }, tsp: { name: "Чайная ложка", symbol: "ч.л.", factor: 0.005 },
+      tbsp: { name: "Столовая ложка", symbol: "ст.л.", factor: 0.015 }, fl_oz_us: { name: "Жидк. унция (США)", symbol: "fl oz US", factor: 0.0295735295625 },
+      fl_oz_uk: { name: "Жидк. унция (Брит.)", symbol: "fl oz UK", factor: 0.0284130625 }, cup_us: { name: "Чашка (США)", symbol: "cup", factor: 0.2365882365 },
+      pt_us: { name: "Пинта (США)", symbol: "pt US", factor: 0.473176473 }, pt_uk: { name: "Пинта (Брит.)", symbol: "pt UK", factor: 0.56826125 },
+      qt_us: { name: "Кварта (США)", symbol: "qt US", factor: 0.946352946 }, gal_us: { name: "Галлон (США)", symbol: "gal US", factor: 3.785411784 },
+      gal_uk: { name: "Галлон (Брит.)", symbol: "gal UK", factor: 4.54609 }, bbl: { name: "Баррель нефтяной", symbol: "bbl", factor: 158.987294928 }
+    }
+  },
+  area: {
+    name: "📐 Площадь", defaultFrom: "m2", defaultTo: "ft2",
+    presets: [{ from: "ha", to: "ar", val: 1 }, { from: "ac", to: "m2", val: 1 }, { from: "m2", to: "ft2", val: 100 }],
+    units: {
+      mm2: { name: "Кв. миллиметр", symbol: "мм²", factor: 1e-6 }, cm2: { name: "Кв. сантиметр", symbol: "см²", factor: 0.0001 }, m2: { name: "Кв. метр", symbol: "м²", factor: 1 },
+      ar: { name: "Ар (сотка)", symbol: "ар", factor: 100 }, ha: { name: "Гектар", symbol: "га", factor: 10000 }, km2: { name: "Кв. километр", symbol: "км²", factor: 1e6 },
+      in2: { name: "Кв. дюйм", symbol: "in²", factor: 0.00064516 }, ft2: { name: "Кв. фут", symbol: "ft²", factor: 0.09290304 }, yd2: { name: "Кв. ярд", symbol: "yd²", factor: 0.83612736 },
+      ac: { name: "Акр", symbol: "ac", factor: 4046.8564224 }, mi2: { name: "Кв. миля", symbol: "mi²", factor: 2589988.110336 }
+    }
+  },
+  temp: {
+    name: "🌡️ Температура", isSpecial: true, defaultFrom: "C", defaultTo: "F",
+    presets: [{ from: "C", to: "F", val: 36.6 }, { from: "F", to: "C", val: 450 }, { from: "C", to: "K", val: 0 }],
+    units: { C: { name: "Цельсий", symbol: "°C" }, F: { name: "Фаренгейт", symbol: "°F" }, K: { name: "Кельвин", symbol: "K" }, Re: { name: "Реомюр", symbol: "°Ré" }, Ra: { name: "Ранкин", symbol: "°R" } }
+  },
+  speed: {
+    name: "🚀 Скорость", defaultFrom: "kmh", defaultTo: "ms",
+    presets: [{ from: "kmh", to: "mph", val: 100 }, { from: "kn", to: "kmh", val: 20 }, { from: "mach", to: "kmh", val: 1 }],
+    units: {
+      ms: { name: "Метр/сек", symbol: "м/с", factor: 1 }, kmh: { name: "Километр/час", symbol: "км/ч", factor: 1 / 3.6 }, mph: { name: "Миля/час", symbol: "mph", factor: 0.44704 },
+      kn: { name: "Узел", symbol: "kn", factor: 1852 / 3600 }, fps: { name: "Фут/сек", symbol: "ft/s", factor: 0.3048 }, mach: { name: "Число Маха", symbol: "M", factor: 340.29 }, c: { name: "Скорость света", symbol: "c", factor: 299792458 }
+    }
+  },
+  time: {
+    name: "⏱️ Время", defaultFrom: "h", defaultTo: "min",
+    presets: [{ from: "d", to: "h", val: 1 }, { from: "y", to: "d", val: 1 }, { from: "h", to: "s", val: 1 }],
+    units: {
+      ns: { name: "Наносекунда", symbol: "нс", factor: 1e-9 }, us: { name: "Микросекунда", symbol: "мкс", factor: 1e-6 }, ms: { name: "Миллисекунда", symbol: "мс", factor: 0.001 },
+      s: { name: "Секунда", symbol: "с", factor: 1 }, min: { name: "Минута", symbol: "мин", factor: 60 }, h: { name: "Час", symbol: "ч", factor: 3600 },
+      d: { name: "Сутки", symbol: "сут", factor: 86400 }, wk: { name: "Неделя", symbol: "нед", factor: 604800 }, mo: { name: "Месяц (ср.)", symbol: "мес", factor: 2629746 },
+      y: { name: "Год", symbol: "год", factor: 31556952 }, cen: { name: "Век", symbol: "век", factor: 3155695200 }
+    }
+  },
+ data: {
+    name: "💾 Данные", defaultFrom: "GB", defaultTo: "GiB",
+    presets: [{ from: "GB", to: "MB", val: 1 }, { from: "TB", to: "GiB", val: 1 }, { from: "MB", to: "Mbit", val: 100 }],
+    units: {
+      bit: { name: "Бит", symbol: "bit", factor: 1 }, B: { name: "Байт", symbol: "B", factor: 8 }, Kbit: { name: "Килобит (SI)", symbol: "Kbit", factor: 1e3 },
+      Mbit: { name: "Мегабит (SI)", symbol: "Mbit", factor: 1e6 }, Gbit: { name: "Гигабит (SI)", symbol: "Gbit", factor: 1e9 }, KB: { name: "Килобайт (10³)", symbol: "KB", factor: 8e3 },
+      MB: { name: "Мегабайт (10⁶)", symbol: "MB", factor: 8e6 }, GB: { name: "Гигабайт (10⁹)", symbol: "GB", factor: 8e9 }, TB: { name: "Терабайт (10¹²)", symbol: "TB", factor: 8e12 },
+      PB: { name: "Петабайт (10¹⁵)", symbol: "PB", factor: 8e15 }, KiB: { name: "Кибибайт (2¹⁰)", symbol: "KiB", factor: 8192 }, MiB: { name: "Мебибайт (2²⁰)", symbol: "MiB", factor: 8388608 },
+      GiB: { name: "Гибибайт (2³⁰)", symbol: "GiB", factor: 8589934592 }, TiB: { name: "Тебибайт (2⁴⁰)", symbol: "TiB", factor: 8796093022208 }
+    }
+  },
+  pressure: {
+    name: "🧭 Давление", defaultFrom: "bar", defaultTo: "psi",
+    presets: [{ from: "atm", to: "mmHg", val: 1 }, { from: "bar", to: "psi", val: 2.2 }, { from: "MPa", to: "bar", val: 1 }],
+    units: {
+      Pa: { name: "Паскаль", symbol: "Па", factor: 1 }, kPa: { name: "Килопаскаль", symbol: "кПа", factor: 1000 }, MPa: { name: "Мегапаскаль", symbol: "МПа", factor: 1e6 },
+      mbar: { name: "Миллибар", symbol: "мбар", factor: 100 }, bar: { name: "Бар", symbol: "бар", factor: 100000 }, atm: { name: "Атмосфера физ.", symbol: "атм", factor: 101325 },
+      at: { name: "Атмосфера тех.", symbol: "ат", factor: 98066.5 }, mmHg: { name: "Мм рт. ст.", symbol: "мм рт. ст.", factor: 133.322387415 }, psi: { name: "Фунт/кв. дюйм", symbol: "psi", factor: 6894.757293168 }
+    }
+  },
+  energy: {
+    name: "⚡ Энергия", defaultFrom: "kcal", defaultTo: "kJ",
+    presets: [{ from: "kcal", to: "kJ", val: 100 }, { from: "kWh", to: "MJ", val: 1 }, { from: "eV", to: "J", val: 1 }],
+    units: {
+      J: { name: "Джоуль", symbol: "Дж", factor: 1 }, kJ: { name: "Килоджоуль", symbol: "кДж", factor: 1000 }, MJ: { name: "Мегаджоуль", symbol: "МДж", factor: 1e6 },
+      cal: { name: "Калория", symbol: "кал", factor: 4.184 }, kcal: { name: "Килокалория", symbol: "ккал", factor: 4184 }, Wh: { name: "Ватт-час", symbol: "Вт·ч", factor: 3600 },
+      kWh: { name: "Киловатт-час", symbol: "кВт·ч", factor: 3.6e6 }, BTU: { name: "Брит. тепл. ед.", symbol: "BTU", factor: 1055.05585262 }, eV: { name: "Электронвольт", symbol: "эВ", factor: 1.602176634e-19 }
+    }
+  },
+  power: {
+    name: "⚙️ Мощность", defaultFrom: "kW", defaultTo: "hp_m",
+    presets: [{ from: "hp_m", to: "kW", val: 150 }, { from: "kW", to: "W", val: 2.5 }],
+    units: { W: { name: "Ватт", symbol: "Вт", factor: 1 }, kW: { name: "Киловатт", symbol: "кВт", factor: 1000 }, MW: { name: "Мегаватт", symbol: "МВт", factor: 1e6 }, hp_m: { name: "Лошадиная сила (метр.)", symbol: "л.с.", factor: 735.49875 }, hp_i: { name: "Лошадиная сила (мех.)", symbol: "hp", factor: 745.69987158227 } }
+  }
+};
 
-  function haptic(type = "light") {
-    if (tg && tg.HapticFeedback) {
-      if (type === "success") tg.HapticFeedback.notificationOccurred("success");
+let currentCat = "currency";
+let lastEdited = "from";
+const categoryTabs = document.getElementById("categoryTabs");
+const fromUnitSel = document.getElementById("fromUnit");
+const toUnitSel = document.getElementById("toUnit");
+const fromInput = document.getElementById("fromInput");
+const toInput = document.getElementById("toInput");
+const fromSymbol = document.getElementById("fromSymbol");
+const toSymbol = document.getElementById("toSymbol");
+const allUnitsGrid = document.getElementById("allUnitsGrid");
+const quickPresets = document.getElementById("quickPresets");
+const currencyBar = document.getElementById("currencyBar");
+const currencyStatus = document.getElementById("currencyStatus");
+const globalSearch = document.getElementById("globalSearch");
+const searchResults = document.getElementById("searchResults");
+
+function formatNumber(num) {
+  if (!isFinite(num) || isNaN(num)) return "";
+  if (num === 0) return "0";
+  const abs = Math.abs(num);
+  if (abs >= 1e12 || (abs < 1e-6 && abs > 0)) return Number(num.toPrecision(8)).toExponential();
+  return parseFloat(num.toPrecision(10)).toString();
+}
+
+function convertTemp(val, from, to) {
+  if (from === to) return val;
+  let c;
+  if (from === "C") c = val;
+  else if (from === "F") c = (val - 32) * (5 / 9);
+  else if (from === "K") c = val - 273.15;
+  else if (from === "Re") c = val * 1.25;
+  else if (from === "Ra") c = (val - 491.67) * (5 / 9);
+  if (to === "C") return c;
+  if (to === "F") return c * (9 / 5) + 32;
+  if (to === "K") return c + 273.15;
+  if (to === "Re") return c * 0.8;
+  if (to === "Ra") return (c + 273.15) * (9 / 5);
+}
+
+function convertValue(val, catKey, fromKey, toKey) {
+  const cat = DATA[catKey];
+  if (cat.isSpecial) return convertTemp(val, fromKey, toKey);
+  if (catKey === "currency") return (val / cat.units[fromKey].rate) * cat.units[toKey].rate;
+  return (val * cat.units[fromKey].factor) / cat.units[toKey].factor;
+}
+function calculate() {
+  const fromKey = fromUnitSel.value;
+  const toKey = toUnitSel.value;
+  const cat = DATA[currentCat];
+  fromSymbol.textContent = cat.units[fromKey].symbol;
+  toSymbol.textContent = cat.units[toKey].symbol;
+  let baseSourceVal, baseSourceUnit;
+  if (lastEdited === "from") {
+    const val = parseFloat(fromInput.value);
+    if (isNaN(val)) { toInput.value = ""; renderAllUnits(0, fromKey); return; }
+    toInput.value = formatNumber(convertValue(val, currentCat, fromKey, toKey));
+    baseSourceVal = val; baseSourceUnit = fromKey;
+  } else {
+    const val = parseFloat(toInput.value);
+    if (isNaN(val)) { fromInput.value = ""; renderAllUnits(0, toKey); return; }
+    fromInput.value = formatNumber(convertValue(val, currentCat, toKey, fromKey));
+    baseSourceVal = val; baseSourceUnit = toKey;
+  }
+  renderAllUnits(baseSourceVal, baseSourceUnit);
+}
+
+function renderAllUnits(sourceVal, sourceUnitKey) {
+  const cat = DATA[currentCat];
+  allUnitsGrid.innerHTML = "";
+  Object.entries(cat.units).forEach(([key, unit]) => {
+    const converted = convertValue(sourceVal, currentCat, sourceUnitKey, key);
+    const card = document.createElement("div");
+    card.className = "all-card";
+    card.innerHTML = `<div class="all-card-val">${formatNumber(converted)} ${unit.symbol}</div><div class="all-card-name">${unit.name}</div>`;
+    card.onclick = () => { haptic("light"); toUnitSel.value = key; lastEdited = "from"; calculate(); };
+    allUnitsGrid.appendChild(card);
+  });
+}
+
+function selectCategory(catKey, customFrom = null, customTo = null) {
+  currentCat = catKey;
+  const cat = DATA[catKey];
+  document.querySelectorAll(".cat-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.cat === catKey));
+  currencyBar.classList.toggle("visible", catKey === "currency");
+  fromUnitSel.innerHTML = "";
+  toUnitSel.innerHTML = "";
+  Object.entries(cat.units).forEach(([key, unit]) => {
+    fromUnitSel.add(new Option(`${unit.name} (${unit.symbol})`, key));
+    toUnitSel.add(new Option(`${unit.name} (${unit.symbol})`, key));
+  });
+  fromUnitSel.value = customFrom || cat.defaultFrom;
+  toUnitSel.value = customTo || cat.defaultTo;
+  quickPresets.innerHTML = "";
+  if (cat.presets) {
+    cat.presets.forEach(p => {
+      const chip = document.createElement("button");
+      chip.className = "preset-chip";
+      chip.textContent = `${p.val} ${cat.units[p.from].symbol} → ${cat.units[p.to].symbol}`;
+      chip.onclick = () => { haptic("light"); fromUnitSel.value = p.from; toUnitSel.value = p.to; fromInput.value = p.val; lastEdited = "from"; calculate(); };
+      quickPresets.appendChild(chip);
+    });
+  }
+  lastEdited = "from";
+  calculate();
+}
+
+async function fetchLiveRates(force = false) {
+  const CACHE_KEY = "omniconvert_tma_rates_v1";
+  const cached = localStorage.getItem(CACHE_KEY);
+  if (!force && cached) {
+    const parsed = JSON.parse(cached);
+    if (Date.now() - parsed.timestamp < 4 * 3600 * 1000) {
+      applyRates(parsed.rates, parsed.crypto, new Date(parsed.timestamp));
+      return;
+    }
+  }
+  currencyStatus.textContent = "Обновление курсов...";
+  try {
+    const fiatRes = await fetch("https://er-api.com");
+    const fiatData = await fiatRes.json();
+    let cryptoData = null;
+    try {
+      const cRes = await fetch("https://coingecko.com");
+      cryptoData = await cRes.json();
+    } catch (e) {}
+    if (fiatData && fiatData.rates) {
+      localStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), rates: fiatData.rates, crypto: cryptoData }));
+      applyRates(fiatData.rates, cryptoData, new Date());
+      if (force) haptic("success");
+    }
+  } catch (err) {
+    currencyStatus.textContent = "⚠️ Офлайн: базовые курсы";
+  }
+}
+
+function applyRates(rates, crypto, dateObj) {
+  const currUnits = DATA.currency.units;
+  Object.keys(currUnits).forEach(code => { if (rates[code]) currUnits[code].rate = rates[code]; });
+  if (crypto) {
+    if (crypto.bitcoin && crypto.bitcoin.usd) currUnits.BTC.rate = 1 / crypto.bitcoin.usd;
+    if (crypto.ethereum && crypto.ethereum.usd) currUnits.ETH.rate = 1 / crypto.ethereum.usd;
+    if (crypto.tether && crypto.tether.usd) currUnits.USDT.rate = 1 / crypto.tether.usd;
+  }
+  const timeStr = dateObj.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const dateStr = dateObj.toLocaleDateString();
+  currencyStatus.textContent = `✅ Курсы от ${dateStr}, ${timeStr}`;
+  if (currentCat === "currency") calculate();
+}
+
+const searchIndex = [];
+Object.entries(DATA).forEach(([catKey, cat]) => {
+  Object.entries(cat.units).forEach(([unitKey, unit]) => {
+    searchIndex.push({ catKey, catName: cat.name, unitKey, unitName: unit.name, symbol: unit.symbol });
+  });
+});
+
+globalSearch.addEventListener("input", () => {
+  const q = globalSearch.value.trim().toLowerCase();
+  if (!q) { searchResults.classList.remove("active"); return; }
+  const matches = searchIndex.filter(item => item.unitName.toLowerCase().includes(q) || item.symbol.toLowerCase().includes(q) || item.unitKey.toLowerCase().includes(q)).slice(0, 12);
+  searchResults.innerHTML = matches.length === 0
+    ? `<div class="search-item"><small>Ничего не найдено</small></div>`
+    : matches.map(m => `<div class="search-item" data-cat="${m.catKey}" data-unit="${m.unitKey}"><span><strong>${m.unitName}</strong> (${m.symbol})</span><small>${m.catName}</small></div>`).join("");
+  searchResults.classList.add("active");
+});
+
+searchResults.addEventListener("click", (e) => {
+  const item = e.target.closest(".search-item");
+  if (!item || !item.dataset.cat) return;
+  haptic("light");
+  const { cat, unit } = item.dataset;
+  const defaultTarget = DATA[cat].defaultTo === unit ? DATA[cat].defaultFrom : DATA[cat].defaultTo;
+  selectCategory(cat, unit, defaultTarget);
+  globalSearch.value = "";
+  searchResults.classList.remove("active");
+  globalSearch.blur();
+});
+
+document.addEventListener("click", (e) => { if (!e.target.closest(".search-box")) searchResults.classList.remove("active"); });
+
+Object.entries(DATA).forEach(([key, cat]) => {
+  const btn = document.createElement("button");
+  btn.className = "cat-btn";
+  btn.dataset.cat = key;
+  btn.textContent = cat.name;
+  btn.onclick = () => { haptic("light"); selectCategory(key); };
+  categoryTabs.appendChild(btn);
+});
+
+fromInput.addEventListener("input", () => { lastEdited = "from"; calculate(); });
+toInput.addEventListener("input", () => { lastEdited = "to"; calculate(); });
+fromUnitSel.addEventListener("change", () => { haptic("light"); lastEdited = "from"; calculate(); });
+toUnitSel.addEventListener("change", () => { haptic("light"); lastEdited = "from"; calculate(); });
+document.getElementById("swapBtn").addEventListener("click", () => {
+  haptic("medium");
+  const temp = fromUnitSel.value; fromUnitSel.value = toUnitSel.value; toUnitSel.value = temp;
+  lastEdited = "from"; calculate();
+});
+document.getElementById("refreshRatesBtn").addEventListener("click", () => { haptic("light"); fetchLiveRates(true); });
+document.querySelectorAll(".copy-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const target = document.getElementById(btn.dataset.target);
+    if (!target.value) return;
+    navigator.clipboard.writeText(target.value);
+    haptic("success");
+    const oldText = btn.textContent; btn.textContent = "✓";
+    setTimeout(() => btn.textContent = oldText, 1200);
+  });
+});
+
+selectCategory("currency");
+fetchLiveRates();
+</script>
+</body>
+</html>
+
