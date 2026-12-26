@@ -172,6 +172,17 @@ const SHOE_TABLE = [
   { cm: "30.0", ru: "45.5", eu: "46.5", us_m: "12", us_w: "13.5", uk: "11.5" },
   { cm: "30.5", ru: "46", eu: "47", us_m: "12.5", us_w: "14", uk: "12" }
 ];
+const CLOTHES_TABLE = [
+  { int: "XXS", ru: "40", eu: "34", us: "0-2", uk: "4" },
+  { int: "XS",  ru: "42", eu: "36", us: "4",   uk: "6" },
+  { int: "S",   ru: "44", eu: "38", us: "6",   uk: "8" },
+  { int: "M",   ru: "46", eu: "40", us: "8",   uk: "10" },
+  { int: "L",   ru: "48", eu: "42", us: "10",  uk: "12" },
+  { int: "XL",  ru: "50", eu: "44", us: "12",  uk: "14" },
+  { int: "XXL", ru: "52", eu: "46", us: "14",  uk: "16" },
+  { int: "3XL", ru: "54", eu: "48", us: "16",  uk: "18" },
+  { int: "4XL", ru: "56", eu: "50", us: "18",  uk: "20" }
+];
 
 const DATA = {
   currency: {
@@ -210,8 +221,23 @@ const DATA = {
       us_w: { name: "США Женский (US Women)", symbol: "US W" },
       uk: { name: "Британский размер (UK)", symbol: "UK" },
       cm: { name: "Длина стопы (см)", symbol: "см" }
-    }
+    }   
   },
+ clothes: {
+    name: "👕 Размеры одежды", specialType: "clothes", defaultFrom: "ru", defaultTo: "int",
+    presets: [
+      { from: "ru", to: "int", val: "46" },
+      { from: "int", to: "ru", val: "L" },
+      { from: "eu", to: "ru", val: "38" }
+    ],
+    units: {
+      int: { name: "Международный (XS–4XL)", symbol: "INT" },
+      ru:  { name: "Российский размер (RU)", symbol: "RU" },
+      eu:  { name: "Европейский размер (EU)", symbol: "EU" },
+      us:  { name: "Американский размер (US)", symbol: "US" },
+      uk:  { name: "Британский размер (UK)", symbol: "UK" }
+    }
+  },  
   radix: {
     name: "💻 Системы счисления", specialType: "radix", defaultFrom: "dec", defaultTo: "hex",
     presets: [{ from: "dec", to: "bin", val: "255" }, { from: "hex", to: "dec", val: "FF" }, { from: "bin", to: "hex", val: "10101010" }],
@@ -425,9 +451,28 @@ function convertRadix(rawStr, from, to) {
   if (isNaN(parsed)) return "Ошибка";
   return parsed.toString(toBase).toUpperCase();
 }
+function convertClothes(rawStr, from, to) {
+  const q = String(rawStr).trim().toUpperCase();
+  if (!q) return "";
+  if (from === "int") {
+    const found = CLOTHES_TABLE.find(r => r.int === q);
+    return found ? found[to] : "Нет в табл.";
+  }
+  const num = parseFloat(q.replace(",", "."));
+  if (isNaN(num)) return "";
+  let bestRow = CLOTHES_TABLE[0];
+  let minDiff = Infinity;
+  CLOTHES_TABLE.forEach(row => {
+    const diff = Math.abs(parseFloat(row[from]) - num);
+    if (diff < minDiff) { minDiff = diff; bestRow = row; }
+  });
+  return bestRow[to];
+}
+
 function convertValue(rawStr, catKey, fromKey, toKey) {
   const cat = DATA[catKey];
   if (cat.specialType === "shoes") return convertShoes(rawStr, fromKey, toKey);
+  if (cat.specialType === "clothes") return convertClothes(rawStr, fromKey, toKey);
   if (cat.specialType === "radix") return convertRadix(rawStr, fromKey, toKey);
   const val = evalMath(rawStr);
   if (isNaN(val)) return "";
@@ -447,7 +492,7 @@ function calculate() {
 
   if (lastEdited === "from") {
     const raw = fromInput.value;
-    const evaluated = (cat.specialType === "radix" || cat.specialType === "shoes") ? NaN : evalMath(raw);
+    const evaluated = (cat.specialType === "radix" || cat.specialType === "shoes" || cat.specialType === "clothes") ? NaN : evalMath(raw);
     calcPreview.textContent = (!isNaN(evaluated) && /[+\-*/]/.test(raw)) ? `= ${formatNumber(evaluated)}` : "";
     toInput.value = convertValue(raw, currentCat, fromKey, toKey);
     renderAllUnits(raw, fromKey);
