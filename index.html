@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>OmniConvert Pro TMA</title>
   <script src="https://telegram.org"></script>
+     .size-table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; margin-top: 16px; }
+    .size-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: center; }
+    .size-table th { background: var(--bg); color: var(--text-muted); font-weight: 700; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 0.78rem; text-transform: uppercase; }
+    .size-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); color: var(--text); cursor: pointer; }
+    .size-table tr:last-child td { border-bottom: none; }
+    .size-table tr.active-row { background: var(--primary); color: var(--primary-text); font-weight: 700; }
+    .size-table tr.active-row td { color: var(--primary-text); }
   <style>
     :root {
       --bg: var(--tg-theme-secondary-bg-color, #f4f6f9);
@@ -114,6 +121,12 @@
     <button class="tool-btn" id="saveHistoryBtn">💾 В историю</button>
     <button class="tool-btn" id="shareBtn">📤 Поделиться в чат</button>
   </div>
+   <section class="section-block" id="sizeTableSection" style="display:none;">
+    <div class="section-head"><div class="section-title" id="sizeTableTitle">Полная размерная сетка</div></div>
+    <div class="size-table-wrap">
+      <table class="size-table" id="sizeTable"></table>
+    </div>
+  </section>
   <section class="section-block">
     <div class="section-head"><div class="section-title">Все значения в категории</div></div>
     <div class="all-grid" id="allUnitsGrid"></div>
@@ -574,12 +587,59 @@ function calculate() {
     calcPreview.textContent = (!isNaN(evaluated) && /[+\-*/]/.test(raw)) ? `= ${formatNumber(evaluated)}` : "";
     toInput.value = convertValue(raw, currentCat, fromKey, toKey);
     renderAllUnits(raw, fromKey);
+     renderSizeTable(raw, fromKey);
   } else {
     calcPreview.textContent = "";
     const raw = toInput.value;
     fromInput.value = convertValue(raw, currentCat, toKey, fromKey);
     renderAllUnits(raw, toKey);
+     renderSizeTable(raw, toKey);
   }
+}
+
+  function renderSizeTable(sourceRaw, sourceUnitKey) {
+  const sec = document.getElementById("sizeTableSection");
+  const tableEl = document.getElementById("sizeTable");
+  const titleEl = document.getElementById("sizeTableTitle");
+  const type = DATA[currentCat].specialType;
+
+  const configs = {
+    clothes_w: { title: "👗 Сетка женской одежды", rows: CLOTHES_WOMEN, cols: ["int", "ru", "eu", "us", "uk"], headers: ["INT", "RU", "EU", "US", "UK"] },
+    clothes_m: { title: "👔 Сетка мужской одежды", rows: CLOTHES_MEN, cols: ["int", "ru", "eu", "us", "uk"], headers: ["INT", "RU", "EU", "US", "UK"] },
+    jeans:     { title: "👖 Сетка размеров джинсов", rows: JEANS_TABLE, cols: ["w", "ru", "int", "waist_cm"], headers: ["W (дюйм)", "RU", "INT", "Талия (см)"] },
+    shoes:     { title: "👟 Сетка размеров обуви", rows: SHOE_TABLE, cols: ["ru", "eu", "us_m", "us_w", "uk", "cm"], headers: ["RU", "EU", "US M", "US W", "UK", "См"] }
+  };
+
+  if (!configs[type]) {
+    sec.style.display = "none";
+    return;
+  }
+
+  const cfg = configs[type];
+  sec.style.display = "block";
+  titleEl.textContent = cfg.title;
+
+  const matchedVal = convertValue(sourceRaw, currentCat, sourceUnitKey, cfg.cols[0]);
+  let html = `<thead><tr>${cfg.headers.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>`;
+
+  cfg.rows.forEach(row => {
+    const isMatch = String(row[cfg.cols[0]]).toUpperCase() === String(matchedVal).toUpperCase();
+    html += `<tr class="${isMatch ? "active-row" : ""}" data-val="${row[sourceUnitKey] || row[cfg.cols[0]]}">`;
+    cfg.cols.forEach(col => { html += `<td>${row[col]}</td>`; });
+    html += `</tr>`;
+  });
+
+  html += `</tbody>`;
+  tableEl.innerHTML = html;
+
+  tableEl.querySelectorAll("tbody tr").forEach(tr => {
+    tr.onclick = () => {
+      haptic("light");
+      fromInput.value = tr.dataset.val;
+      lastEdited = "from";
+      calculate();
+    };
+  });
 }
 
 function renderAllUnits(sourceRaw, sourceUnitKey) {
