@@ -1295,7 +1295,7 @@ document.querySelectorAll(".copy-btn").forEach(btn => {
     setTimeout(() => btn.textContent = oldText, 1200);
   });
 });
-// === BOTTOM SHEET И ФИНАНСОВЫЕ ИНСТРУМЕНТЫ ===
+// === BOTTOM SHEET И ВЫБОР ВЕЛИЧИН ===
 let activePickerTarget = "from";
 const pickerModal = document.getElementById("pickerModal");
 const sheetSearch = document.getElementById("sheetSearch");
@@ -1308,17 +1308,20 @@ function openPicker(target) {
   renderSheetList("");
   pickerModal.classList.add("active");
   if (tg && tg.BackButton) {
-    tg.BackButton.show();
-    tg.BackButton.onClick(closePicker);
+    try {
+      tg.BackButton.show();
+      tg.BackButton.onClick(closePicker);
+    } catch (e) {}
   }
-  setTimeout(() => sheetSearch.focus(), 100);
 }
 
 function closePicker() {
   pickerModal.classList.remove("active");
   if (tg && tg.BackButton) {
-    tg.BackButton.hide();
-    tg.BackButton.offClick(closePicker);
+    try {
+      tg.BackButton.offClick(closePicker);
+      tg.BackButton.hide();
+    } catch (e) {}
   }
 }
 
@@ -1329,9 +1332,12 @@ function renderSheetList(query) {
   let entries = Object.entries(cat.units);
 
   if (q) {
-    entries = entries.filter(([k, u]) => u.name.toLowerCase().includes(q) || u.symbol.toLowerCase().includes(q) || k.toLowerCase().includes(q));
+    entries = entries.filter(([k, u]) =>
+      u.name.toLowerCase().includes(q) ||
+      u.symbol.toLowerCase().includes(q) ||
+      k.toLowerCase().includes(q)
+    );
   } else if (currentCat === "currency") {
-    // Популярные валюты закрепляем в самом верху списка
     entries.sort((a, b) => {
       const idxA = POPULAR_CURRENCIES.indexOf(a[0]);
       const idxB = POPULAR_CURRENCIES.indexOf(b[0]);
@@ -1350,22 +1356,38 @@ function renderSheetList(query) {
   `).join("");
 }
 
-document.getElementById("fromPickerBtn").onclick = () => { haptic("light"); openPicker("from"); };
-document.getElementById("toPickerBtn").onclick = () => { haptic("light"); openPicker("to"); };
-document.getElementById("sheetCloseBtn").onclick = closePicker;
-pickerModal.onclick = (e) => { if (e.target === pickerModal) closePicker(); };
-sheetSearch.oninput = () => renderSheetList(sheetSearch.value);
+document.getElementById("fromPickerBtn").addEventListener("click", () => {
+  haptic("light");
+  openPicker("from");
+});
 
-sheetList.onclick = (e) => {
+document.getElementById("toPickerBtn").addEventListener("click", () => {
+  haptic("light");
+  openPicker("to");
+});
+
+document.getElementById("sheetCloseBtn").addEventListener("click", closePicker);
+pickerModal.addEventListener("click", (e) => {
+  if (e.target === pickerModal) closePicker();
+});
+sheetSearch.addEventListener("input", () => renderSheetList(sheetSearch.value));
+
+sheetList.addEventListener("click", (e) => {
   const item = e.target.closest(".sheet-item");
   if (!item) return;
+  const selectedKey = item.dataset.key;
+  if (!selectedKey) return;
+
   haptic("light");
-  if (activePickerTarget === "from") fromUnitSel.value = item.dataset.key;
-  else toUnitSel.value = item.dataset.key;
+  if (activePickerTarget === "from") {
+    fromUnitSel.value = selectedKey;
+  } else {
+    toUnitSel.value = selectedKey;
+  }
   lastEdited = "from";
   closePicker();
   calculate();
-};
+});
 
 // Комиссия и чаевые
 let currentTip = 0;
