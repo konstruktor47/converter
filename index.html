@@ -1348,46 +1348,45 @@ function renderSheetList(query) {
     });
   }
 
-  sheetList.innerHTML = entries.map(([key, unit]) => `
-    <div class="sheet-item ${key === currentVal ? "selected" : ""}" data-key="${key}">
-      <span>${unit.name}</span>
-      <small>${unit.symbol}</small>
-    </div>
-  `).join("");
+  sheetList.innerHTML = "";
+  entries.forEach(([key, unit]) => {
+    const div = document.createElement("div");
+    div.className = "sheet-item" + (key === currentVal ? " selected" : "");
+    div.innerHTML = `<span>${unit.name}</span><small>${unit.symbol}</small>`;
+    
+    div.onclick = function() {
+      haptic("light");
+      if (activePickerTarget === "from") {
+        fromUnitSel.value = key;
+        document.getElementById("fromPickerBtn").textContent = unit.name;
+      } else {
+        toUnitSel.value = key;
+        document.getElementById("toPickerBtn").textContent = unit.name;
+      }
+      lastEdited = "from";
+      closePicker();
+      calculate();
+    };
+    
+    sheetList.appendChild(div);
+  });
 }
 
-document.getElementById("fromPickerBtn").addEventListener("click", () => {
+document.getElementById("fromPickerBtn").onclick = () => {
   haptic("light");
   openPicker("from");
-});
+};
 
-document.getElementById("toPickerBtn").addEventListener("click", () => {
+document.getElementById("toPickerBtn").onclick = () => {
   haptic("light");
   openPicker("to");
-});
+};
 
-document.getElementById("sheetCloseBtn").addEventListener("click", closePicker);
-pickerModal.addEventListener("click", (e) => {
+document.getElementById("sheetCloseBtn").onclick = closePicker;
+pickerModal.onclick = (e) => {
   if (e.target === pickerModal) closePicker();
-});
-sheetSearch.addEventListener("input", () => renderSheetList(sheetSearch.value));
-
-sheetList.addEventListener("click", (e) => {
-  const item = e.target.closest(".sheet-item");
-  if (!item) return;
-  const selectedKey = item.dataset.key;
-  if (!selectedKey) return;
-
-  haptic("light");
-  if (activePickerTarget === "from") {
-    fromUnitSel.value = selectedKey;
-  } else {
-    toUnitSel.value = selectedKey;
-  }
-  lastEdited = "from";
-  closePicker();
-  calculate();
-});
+};
+sheetSearch.oninput = () => renderSheetList(sheetSearch.value);
 
 // Комиссия и чаевые
 let currentTip = 0;
