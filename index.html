@@ -538,6 +538,42 @@ const DATA = {
     name: "⚙️ Мощность", defaultFrom: "kW", defaultTo: "hp_m",
     presets: [{ from: "hp_m", to: "kW", val: "150" }],
     units: { W: { name: "Ватт", symbol: "Вт", factor: 1 }, kW: { name: "Киловатт", symbol: "кВт", factor: 1000 }, MW: { name: "Мегаватт", symbol: "МВт", factor: 1e6 }, hp_m: { name: "Лошадиная сила", symbol: "л.с.", factor: 735.49875 } }
+  },
+  dates: {
+    name: "📅 Калькулятор дат", specialType: "dates", defaultFrom: "d", defaultTo: "w",
+    units: { d: { name: "Дни", symbol: "дн." }, w: { name: "Недели", symbol: "нед." } }
+  },
+  conc: {
+    name: "🧪 Концентрация", defaultFrom: "pct", defaultTo: "permille",
+    presets: [{ from: "pct", to: "permille", val: "1" }, { from: "pct", to: "ppm", val: "0.05" }],
+    units: {
+      pct:      { name: "Процент (%)", symbol: "%", factor: 10000 },
+      permille: { name: "Промилле (‰)", symbol: "‰", factor: 1000 },
+      gl:       { name: "Грамм на литр (г/л)", symbol: "г/л", factor: 1000 },
+      ppm:      { name: "Мг/л (ppm)", symbol: "ppm", factor: 1 },
+      ppb:      { name: "Мкг/л (ppb)", symbol: "ppb", factor: 0.001 }
+    }
+  },
+  color: {
+    name: "🎨 Цвета", specialType: "color", defaultFrom: "hex", defaultTo: "rgb",
+    presets: [{ from: "hex", to: "rgb", val: "#2563EB" }, { from: "rgb", to: "hex", val: "255, 87, 51" }, { from: "hsl", to: "hex", val: "210, 90%, 50%" }],
+    units: {
+      hex: { name: "HEX (веб-цвет)", symbol: "HEX" },
+      rgb: { name: "RGB (Red, Green, Blue)", symbol: "RGB" },
+      hsl: { name: "HSL (Оттенок, Насыщ., Ярк.)", symbol: "HSL" }
+    }
+  },
+  textconv: {
+    name: "🔤 Текст и транслит", specialType: "textconv", defaultFrom: "ru", defaultTo: "icao",
+    presets: [{ from: "ru", to: "icao", val: "Иван Петров" }, { from: "ru", to: "upper", val: "Привет мир" }],
+    units: {
+      ru:    { name: "Исходный текст", symbol: "Текст" },
+      icao:  { name: "Транслит (Загранпаспорт РФ)", symbol: "ICAO" },
+      lat:   { name: "Транслит (Обычный)", symbol: "LAT" },
+      upper: { name: "ВСЕ ЗАГЛАВНЫЕ", symbol: "UPPER" },
+      lower: { name: "все строчные", symbol: "lower" },
+      title: { name: "Каждое Слово С Заглавной", symbol: "Title" }
+    }
   }
 };
 let currentCat = "currency";
