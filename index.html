@@ -5,6 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>OmniConvert Pro TMA</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+     /* Кастомная кнопка вместо длинного select */
+    .unit-picker-btn { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem; font-weight: 600; text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .unit-picker-btn::after { content: "▼"; font-size: 0.7rem; color: var(--text-muted); }
+
+    /* Панель комиссии и чаевых для валют */
+    .finance-tools { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin-top: 10px; flex-direction: column; gap: 10px; }
+    .finance-tools.visible { display: flex; }
+    .ft-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 0.84rem; }
+    .ft-label { color: var(--text-muted); font-weight: 600; }
+    .ft-pills { display: flex; gap: 5px; align-items: center; }
+    .ft-pill { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 4px 9px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+    .ft-pill.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+    .ft-input { width: 64px; padding: 4px 6px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.85rem; font-weight: 700; text-align: center; outline: none; }
+    .split-result { background: var(--bg); padding: 8px 10px; border-radius: 8px; font-size: 0.84rem; color: var(--text); display: flex; justify-content: space-between; font-weight: 600; }
+
+    /* Модальное окно снизу (Bottom Sheet) */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 200; display: none; align-items: flex-end; justify-content: center; }
+    .modal-backdrop.active { display: flex; }
+    .bottom-sheet { background: var(--surface); width: 100%; max-width: 680px; border-radius: 18px 18px 0 0; padding: 16px; max-height: 80vh; display: flex; flex-direction: column; gap: 12px; animation: slideUp 0.2s ease-out; }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .sheet-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 1rem; }
+    .sheet-close { background: var(--bg); border: none; color: var(--text); width: 30px; height: 30px; border-radius: 50%; font-size: 1rem; cursor: pointer; }
+    .sheet-search { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem; outline: none; }
+    .sheet-list { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-bottom: 16px; }
+    .sheet-item { padding: 11px 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 0.92rem; }
+    .sheet-item:hover, .sheet-item.selected { background: var(--bg); font-weight: 700; color: var(--accent); }
+    .sheet-item small { color: var(--text-muted); font-weight: 600; }
   <style>
     :root {
       --bg: var(--tg-theme-secondary-bg-color, #f4f6f9);
@@ -98,7 +125,8 @@
   <div class="converter-stack">
     <div class="box">
       <div class="box-header"><span>Из (можно писать 100*2+50)</span><span class="calc-preview" id="calcPreview"></span><span id="fromSymbol"></span></div>
-      <select class="unit-select" id="fromUnit"></select>
+      <button type="button" class="unit-picker-btn" id="fromPickerBtn"></button>
+<select id="fromUnit" style="display:none;"></select>
       <div class="input-wrapper">
         <input type="text" inputmode="text" class="value-input" id="fromInput" value="1" placeholder="0" />
         <button class="copy-btn" data-target="fromInput">Копия</button>
@@ -110,11 +138,38 @@
     </div>
     <div class="box">
       <div class="box-header"><span>В</span><span id="toSymbol"></span></div>
-      <select class="unit-select" id="toUnit"></select>
+      <button type="button" class="unit-picker-btn" id="toPickerBtn"></button>
+<select id="toUnit" style="display:none;"></select>
       <div class="input-wrapper">
         <input type="text" inputmode="text" class="value-input" id="toInput" placeholder="0" />
         <button class="copy-btn" data-target="toInput">Копия</button>
       </div>
+    </div>
+  </div>
+   <div class="finance-tools" id="financeTools">
+    <div class="ft-row">
+      <span class="ft-label">Комиссия / спред (%):</span>
+      <div class="ft-pills">
+        <button class="ft-pill fee-preset" data-fee="-2">-2%</button>
+        <button class="ft-pill fee-preset active" data-fee="0">0%</button>
+        <button class="ft-pill fee-preset" data-fee="2">+2%</button>
+        <button class="ft-pill fee-preset" data-fee="5">+5%</button>
+        <input type="number" step="0.1" class="ft-input" id="feeInput" value="0" />
+      </div>
+    </div>
+    <div class="ft-row">
+      <span class="ft-label">Чаевые / Счет на чел.:</span>
+      <div class="ft-pills">
+        <button class="ft-pill tip-preset active" data-tip="0">0%</button>
+        <button class="ft-pill tip-preset" data-tip="10">+10%</button>
+        <button class="ft-pill tip-preset" data-tip="15">+15%</button>
+        <span class="ft-label" style="margin-left:4px;">Чел:</span>
+        <input type="number" min="1" max="50" class="ft-input" style="width:48px;" id="splitInput" value="1" />
+      </div>
+    </div>
+    <div class="split-result" id="splitResult" style="display:none;">
+      <span>С каждого (с чаевыми):</span>
+      <span id="splitValue">0</span>
     </div>
   </div>
   <div class="toolbar-actions">
@@ -134,6 +189,16 @@
     <div class="history-list" id="historyList"></div>
   </div>
 </main>
+  <div class="modal-backdrop" id="pickerModal">
+  <div class="bottom-sheet">
+    <div class="sheet-head">
+      <span id="sheetTitle">Выберите единицу</span>
+      <button class="sheet-close" id="sheetCloseBtn">✕</button>
+    </div>
+    <input type="text" class="sheet-search" id="sheetSearch" placeholder="🔍 Поиск по названию или коду..." autocomplete="off" />
+    <div class="sheet-list" id="sheetList"></div>
+  </div>
+</div>
 <script>
 const tg = window.Telegram && window.Telegram.WebApp;
 function haptic(type = "light") {
@@ -516,7 +581,11 @@ function convertValue(rawStr, catKey, fromKey, toKey) {
   if (isNaN(val)) return "";
   if (cat.specialType === "temp") return formatNumber(convertTemp(val, fromKey, toKey));
   if (cat.specialType === "fuel") return formatNumber(convertFuel(val, fromKey, toKey));
-  if (catKey === "currency") return formatNumber((val / cat.units[fromKey].rate) * cat.units[toKey].rate);
+   if (catKey === "currency") {
+    const fee = parseFloat(document.getElementById("feeInput")?.value || "0") || 0;
+    const rawRes = (val / cat.units[fromKey].rate) * cat.units[toKey].rate;
+    return formatNumber(rawRes * (1 + fee / 100));
+  }
   return formatNumber((val * cat.units[fromKey].factor) / cat.units[toKey].factor);
 }
 
@@ -542,6 +611,9 @@ function calculate() {
     fromInput.value = convertValue(raw, currentCat, toKey, fromKey);
     renderAllUnits(raw, toKey);
     renderSizeTable(raw, toKey);
+    document.getElementById("fromPickerBtn").textContent = `${cat.units[fromKey].name}`;
+    document.getElementById("toPickerBtn").textContent = `${cat.units[toKey].name}`;
+    updateSplitBill();
   }
 }
 
@@ -580,10 +652,31 @@ function renderSizeTable(sourceRaw, sourceUnitKey) {
   });
 }
 
+let showAllCurrencies = false;
+const POPULAR_CURRENCIES = ["USD", "EUR", "RUB", "CNY", "GBP", "JPY", "KZT", "BYN", "TRY", "AED", "THB", "VND", "GEL", "AMD", "UZS", "KGS", "USDT", "BTC", "ETH", "TON"];
+
 function renderAllUnits(sourceRaw, sourceUnitKey) {
   const cat = DATA[currentCat];
   allUnitsGrid.innerHTML = "";
-  Object.entries(cat.units).forEach(([key, unit]) => {
+  let entries = Object.entries(cat.units);
+
+  const headTitle = allUnitsGrid.previousElementSibling;
+  if (currentCat === "currency" && entries.length > 25) {
+    if (!showAllCurrencies) {
+      entries = entries.filter(([k]) => POPULAR_CURRENCIES.includes(k));
+    }
+    headTitle.innerHTML = `<div class="section-title">Сетка валют (${showAllCurrencies ? "Все " + Object.keys(cat.units).length : "Популярные"})</div>
+      <button class="clear-btn" id="toggleAllCurrBtn">${showAllCurrencies ? "Свернуть" : "Показать все (" + Object.keys(cat.units).length + ")"}</button>`;
+    document.getElementById("toggleAllCurrBtn").onclick = () => {
+      haptic("light");
+      showAllCurrencies = !showAllCurrencies;
+      renderAllUnits(sourceRaw, sourceUnitKey);
+    };
+  } else {
+    headTitle.innerHTML = `<div class="section-title">Все значения в категории</div>`;
+  }
+
+  entries.forEach(([key, unit]) => {
     const converted = convertValue(sourceRaw, currentCat, sourceUnitKey, key);
     const card = document.createElement("div");
     card.className = "all-card";
@@ -592,6 +685,7 @@ function renderAllUnits(sourceRaw, sourceUnitKey) {
     allUnitsGrid.appendChild(card);
   });
 }
+  
 function loadFavorites() {
   if (tg && tg.CloudStorage) {
     tg.CloudStorage.getItem("fav_pairs", (err, val) => {
@@ -674,6 +768,9 @@ function selectCategory(catKey, customFrom = null, customTo = null) {
   });
   fromUnitSel.value = customFrom || cat.defaultFrom;
   toUnitSel.value = customTo || cat.defaultTo;
+  document.getElementById("fromPickerBtn").textContent = `${cat.units[fromUnitSel.value].name}`;
+  document.getElementById("toPickerBtn").textContent = `${cat.units[toUnitSel.value].name}`;
+  document.getElementById("financeTools").classList.toggle("visible", catKey === "currency");
   quickPresets.innerHTML = "";
   if (cat.presets) {
     cat.presets.forEach(p => {
@@ -900,6 +997,119 @@ document.querySelectorAll(".copy-btn").forEach(btn => {
     setTimeout(() => btn.textContent = oldText, 1200);
   });
 });
+// === BOTTOM SHEET И ФИНАНСОВЫЕ ИНСТРУМЕНТЫ ===
+let activePickerTarget = "from";
+const pickerModal = document.getElementById("pickerModal");
+const sheetSearch = document.getElementById("sheetSearch");
+const sheetList = document.getElementById("sheetList");
+
+function openPicker(target) {
+  activePickerTarget = target;
+  document.getElementById("sheetTitle").textContent = target === "from" ? "Перевести из:" : "Перевести в:";
+  sheetSearch.value = "";
+  renderSheetList("");
+  pickerModal.classList.add("active");
+  if (tg && tg.BackButton) {
+    tg.BackButton.show();
+    tg.BackButton.onClick(closePicker);
+  }
+  setTimeout(() => sheetSearch.focus(), 100);
+}
+
+function closePicker() {
+  pickerModal.classList.remove("active");
+  if (tg && tg.BackButton) {
+    tg.BackButton.hide();
+    tg.BackButton.offClick(closePicker);
+  }
+}
+
+function renderSheetList(query) {
+  const cat = DATA[currentCat];
+  const currentVal = activePickerTarget === "from" ? fromUnitSel.value : toUnitSel.value;
+  const q = query.trim().toLowerCase();
+  let entries = Object.entries(cat.units);
+
+  if (q) {
+    entries = entries.filter(([k, u]) => u.name.toLowerCase().includes(q) || u.symbol.toLowerCase().includes(q) || k.toLowerCase().includes(q));
+  } else if (currentCat === "currency") {
+    // Популярные валюты закрепляем в самом верху списка
+    entries.sort((a, b) => {
+      const idxA = POPULAR_CURRENCIES.indexOf(a[0]);
+      const idxB = POPULAR_CURRENCIES.indexOf(b[0]);
+      if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+      if (idxA !== -1) return -1;
+      if (idxB !== -1) return 1;
+      return a[1].name.localeCompare(b[1].name);
+    });
+  }
+
+  sheetList.innerHTML = entries.map(([key, unit]) => `
+    <div class="sheet-item ${key === currentVal ? "selected" : ""}" data-key="${key}">
+      <span>${unit.name}</span>
+      <small>${unit.symbol}</small>
+    </div>
+  `).join("");
+}
+
+document.getElementById("fromPickerBtn").onclick = () => { haptic("light"); openPicker("from"); };
+document.getElementById("toPickerBtn").onclick = () => { haptic("light"); openPicker("to"); };
+document.getElementById("sheetCloseBtn").onclick = closePicker;
+pickerModal.onclick = (e) => { if (e.target === pickerModal) closePicker(); };
+sheetSearch.oninput = () => renderSheetList(sheetSearch.value);
+
+sheetList.onclick = (e) => {
+  const item = e.target.closest(".sheet-item");
+  if (!item) return;
+  haptic("light");
+  if (activePickerTarget === "from") fromUnitSel.value = item.dataset.key;
+  else toUnitSel.value = item.dataset.key;
+  lastEdited = "from";
+  closePicker();
+  calculate();
+};
+
+// Комиссия и чаевые
+let currentTip = 0;
+function updateSplitBill() {
+  const box = document.getElementById("splitResult");
+  if (currentCat !== "currency") { box.style.display = "none"; return; }
+  const people = Math.max(1, parseInt(document.getElementById("splitInput").value) || 1);
+  const resVal = parseFloat(toInput.value);
+  if ((currentTip > 0 || people > 1) && !isNaN(resVal) && resVal > 0) {
+    const perPerson = (resVal * (1 + currentTip / 100)) / people;
+    const sym = DATA.currency.units[toUnitSel.value].symbol;
+    document.getElementById("splitValue").textContent = `${formatNumber(perPerson)} ${sym}`;
+    box.style.display = "flex";
+  } else {
+    box.style.display = "none";
+  }
+}
+
+document.querySelectorAll(".fee-preset").forEach(btn => {
+  btn.onclick = () => {
+    haptic("light");
+    document.querySelectorAll(".fee-preset").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("feeInput").value = btn.dataset.fee;
+    calculate();
+  };
+});
+document.getElementById("feeInput").oninput = () => {
+  document.querySelectorAll(".fee-preset").forEach(b => b.classList.remove("active"));
+  calculate();
+};
+
+document.querySelectorAll(".tip-preset").forEach(btn => {
+  btn.onclick = () => {
+    haptic("light");
+    document.querySelectorAll(".tip-preset").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentTip = parseFloat(btn.dataset.tip) || 0;
+    updateSplitBill();
+  };
+});
+document.getElementById("splitInput").oninput = updateSplitBill;
 
 loadFavorites();
 renderHistory();
