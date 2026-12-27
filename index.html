@@ -197,6 +197,22 @@ const CLOTHES_MEN = [
   { int: "5XL", ru: "60", eu: "60", us: "50", uk: "50" }
 ];
 
+  const JEANS_TABLE = [
+  { w: "26", ru: "40-42", int: "XXS", waist_cm: "66" },
+  { w: "27", ru: "42",    int: "XS",  waist_cm: "69" },
+  { w: "28", ru: "44",    int: "XS",  waist_cm: "71" },
+  { w: "29", ru: "44-46", int: "S",   waist_cm: "74" },
+  { w: "30", ru: "46",    int: "S",   waist_cm: "76" },
+  { w: "31", ru: "46-48", int: "M",   waist_cm: "79" },
+  { w: "32", ru: "48",    int: "M",   waist_cm: "81" },
+  { w: "33", ru: "48-50", int: "L",   waist_cm: "84" },
+  { w: "34", ru: "50",    int: "L",   waist_cm: "86" },
+  { w: "36", ru: "52",    int: "XL",  waist_cm: "91" },
+  { w: "38", ru: "54",    int: "XXL", waist_cm: "97" },
+  { w: "40", ru: "56",    int: "3XL", waist_cm: "102" },
+  { w: "42", ru: "58",    int: "4XL", waist_cm: "107" }
+];
+
 const DATA = {
   currency: {
     name: "💱 Валюты", defaultFrom: "USD", defaultTo: "RUB",
@@ -266,8 +282,20 @@ const DATA = {
       uk:  { name: "Британский (UK)", symbol: "UK" }
     }
   },
-
-  
+   jeans: {
+    name: "👖 Размеры джинсов", specialType: "jeans", defaultFrom: "w", defaultTo: "ru",
+    presets: [
+      { from: "w", to: "ru", val: "32" },
+      { from: "ru", to: "w", val: "48" },
+      { from: "waist_cm", to: "w", val: "82" }
+    ],
+    units: {
+      w:        { name: "Джинсовый размер талии (W)", symbol: "W" },
+      ru:       { name: "Российский размер (RU)", symbol: "RU" },
+      int:      { name: "Международный (XXS–4XL)", symbol: "INT" },
+      waist_cm: { name: "Обхват талии (см)", symbol: "см" }
+    }
+  },
   radix: {
     name: "💻 Системы счисления", specialType: "radix", defaultFrom: "dec", defaultTo: "hex",
     presets: [{ from: "dec", to: "bin", val: "255" }, { from: "hex", to: "dec", val: "FF" }, { from: "bin", to: "hex", val: "10101010" }],
@@ -499,11 +527,30 @@ function convertClothes(rawStr, from, to, table) {
   return bestRow[to];
 }
 
+function convertJeans(rawStr, from, to) {
+  const q = String(rawStr).trim().toUpperCase().replace(/^W/, "");
+  if (!q) return "";
+  if (from === "int") {
+    const found = JEANS_TABLE.find(r => r.int === q);
+    return found ? found[to] : "Нет в табл.";
+  }
+  const num = parseFloat(q.replace(",", "."));
+  if (isNaN(num)) return "";
+  let bestRow = JEANS_TABLE[0];
+  let minDiff = Infinity;
+  JEANS_TABLE.forEach(row => {
+    const diff = Math.abs(parseFloat(row[from]) - num);
+    if (diff < minDiff) { minDiff = diff; bestRow = row; }
+  });
+  return bestRow[to];
+}
+
 function convertValue(rawStr, catKey, fromKey, toKey) {
   const cat = DATA[catKey];
   if (cat.specialType === "shoes") return convertShoes(rawStr, fromKey, toKey);
   if (cat.specialType === "clothes_w") return convertClothes(rawStr, fromKey, toKey, CLOTHES_WOMEN);
   if (cat.specialType === "clothes_m") return convertClothes(rawStr, fromKey, toKey, CLOTHES_MEN);
+  if (cat.specialType === "jeans") return convertJeans(rawStr, fromKey, toKey);
   if (cat.specialType === "radix") return convertRadix(rawStr, fromKey, toKey);
   const val = evalMath(rawStr);
   if (isNaN(val)) return "";
@@ -523,7 +570,7 @@ function calculate() {
 
   if (lastEdited === "from") {
     const raw = fromInput.value;
-    const evaluated = (cat.specialType === "radix" || cat.specialType === "shoes" || cat.specialType === "clothes_w" || cat.specialType === "clothes_m") ? NaN : evalMath(raw);
+    const evaluated = (cat.specialType === "radix" || cat.specialType === "shoes" || cat.specialType === "clothes_w" || cat.specialType === "clothes_m" || cat.specialType === "jeans") ? NaN : evalMath(raw);
     calcPreview.textContent = (!isNaN(evaluated) && /[+\-*/]/.test(raw)) ? `= ${formatNumber(evaluated)}` : "";
     toInput.value = convertValue(raw, currentCat, fromKey, toKey);
     renderAllUnits(raw, fromKey);
