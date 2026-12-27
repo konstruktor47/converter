@@ -1078,6 +1078,16 @@ Object.entries(DATA).forEach(([key, cat]) => {
   btn.onclick = () => { haptic("light"); selectCategory(key); };
   categoryTabs.appendChild(btn);
 });
+  // Прокрутка категорий и чипсов колесиком мыши на ПК
+[categoryTabs, favBar, quickPresets].forEach(el => {
+  if (!el) return;
+  el.addEventListener("wheel", (e) => {
+    if (e.deltaY !== 0) {
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    }
+  }, { passive: false });
+});
 
 fromInput.addEventListener("input", () => { lastEdited = "from"; calculate(); });
 toInput.addEventListener("input", () => { lastEdited = "to"; calculate(); });
