@@ -689,7 +689,7 @@ function selectCategory(catKey, customFrom = null, customTo = null) {
 }
 
 async function fetchLiveRates(force = false) {
-  const CACHE_KEY = "omniconvert_tma_rates_v4";
+  const CACHE_KEY = "omniconvert_tma_rates_v5";
   const cached = localStorage.getItem(CACHE_KEY);
   if (!force && cached) {
     const parsed = JSON.parse(cached);
@@ -703,17 +703,37 @@ async function fetchLiveRates(force = false) {
   let finalRates = null;
   let cryptoData = null;
 
-  // 1. Основной источник
+  const urlCbr = "https://" + "www.cbr-xml-daily.ru/latest.js";
+  const urlEr = "https://" + "https://er-api.com";
+  const urlJsDelivr = "https://" + "cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/usd.json";
+  const urlCrypto = "https://" + "https://coingecko.com";
+
+  // 1. Источник ЦБ РФ (стабильно работает в России без VPN)
   try {
-    const res = await fetch("https://er-api.com");
+    const res = await fetch(urlCbr);
     const data = await res.json();
-    if (data && data.rates) finalRates = data.rates;
+    if (data && data.rates && data.rates.USD) {
+      const usdPerRub = data.rates.USD;
+      finalRates = { RUB: 1 / usdPerRub, USD: 1 };
+      Object.keys(data.rates).forEach(code => {
+        finalRates[code] = data.rates[code] / usdPerRub;
+      });
+    }
   } catch (e) {}
 
-  // 2. Резервный источник (включает криптовалюты)
+  // 2. Резервный международный источник
   if (!finalRates) {
     try {
-      const res = await fetch("https://jsdelivr.net");
+      const res = await fetch(urlEr);
+      const data = await res.json();
+      if (data && data.rates) finalRates = data.rates;
+    } catch (e) {}
+  }
+
+  // 3. Резервный CDN-источник (с криптовалютами)
+  if (!finalRates) {
+    try {
+      const res = await fetch(urlJsDelivr);
       const data = await res.json();
       if (data && data.usd) {
         finalRates = {};
@@ -724,25 +744,10 @@ async function fetchLiveRates(force = false) {
     } catch (e) {}
   }
 
-  // 3. Резерв для РФ (работает без VPN через ЦБ РФ)
-  if (!finalRates) {
-    try {
-      const res = await fetch("https://cbr-xml-daily.ru");
-      const data = await res.json();
-      if (data && data.rates && data.rates.USD) {
-        const usdPerRub = data.rates.USD;
-        finalRates = { RUB: 1 / usdPerRub, USD: 1 };
-        Object.keys(data.rates).forEach(code => {
-          finalRates[code] = data.rates[code] / usdPerRub;
-        });
-      }
-    } catch (e) {}
-  }
-
-  // Подгрузка криптовалют, если не загрузились выше
+  // Подгрузка криптовалют (BTC, ETH, USDT)
   if (!finalRates || !finalRates.BTC) {
     try {
-      const cRes = await fetch("https://coingecko.com");
+      const cRes = await fetch(urlCrypto);
       cryptoData = await cRes.json();
     } catch (e) {}
   }
@@ -754,6 +759,18 @@ async function fetchLiveRates(force = false) {
   } else {
     currencyStatus.textContent = "⚠️ Офлайн: базовые курсы";
   }
+}
+
+function applyRates(rates, crypto, dateObj) {
+  const currUnits = DATA.currency.units;
+  Object.keys(currUnits).forEach(code => { if (rates[code]) currUnits[code].rate = rates[code]; });
+  if (crypto) {
+    if (crypto.bitcoin && crypto.bitcoin.usd) currUnits.BTC.rate = 1 / crypto.bitcoin.usd;
+    if (crypto.ethereum && crypto.ethereum.usd) currUnits.ETH.rate = 1 / crypto.ethereum.usd;
+    if (crypto.tether && crypto.tether.usd) currUnits.USDT.rate = 1 / crypto.tether.usd;
+  }
+  currencyStatus.textContent = `✅ Курсы от ${dateObj.toLocaleDateString()}, ${dateObj.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+  if (currentCat === "currency") calculate();
 }
 
 const searchIndex = [];
