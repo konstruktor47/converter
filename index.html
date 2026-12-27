@@ -689,36 +689,71 @@ function selectCategory(catKey, customFrom = null, customTo = null) {
 }
 
 async function fetchLiveRates(force = false) {
-  const CACHE_KEY = "omniconvert_tma_rates_v3";
+  const CACHE_KEY = "omniconvert_tma_rates_v4";
   const cached = localStorage.getItem(CACHE_KEY);
   if (!force && cached) {
     const parsed = JSON.parse(cached);
-    if (Date.now() - parsed.timestamp < 4 * 3600 * 1000) { applyRates(parsed.rates, parsed.crypto, new Date(parsed.timestamp)); return; }
-  }
-   currencyStatus.textContent = "Обновление курсов...";
-  try {
-    const fiatRes = await fetch("https://er-api.com");
-    const fiatData = await fiatRes.json();
-    let cryptoData = null;
-    try { const cRes = await fetch("https://coingecko.com"); cryptoData = await cRes.json(); } catch (e) {}
-    if (fiatData && fiatData.rates) {
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), rates: fiatData.rates, crypto: cryptoData }));
-      applyRates(fiatData.rates, cryptoData, new Date());
-      if (force) haptic("success");
+    if (Date.now() - parsed.timestamp < 4 * 3600 * 1000) {
+      applyRates(parsed.rates, parsed.crypto, new Date(parsed.timestamp));
+      return;
     }
-  } catch (err) { currencyStatus.textContent = "⚠️ Офлайн: базовые курсы"; }
-}
-
-function applyRates(rates, crypto, dateObj) {
-  const currUnits = DATA.currency.units;
-  Object.keys(currUnits).forEach(code => { if (rates[code]) currUnits[code].rate = rates[code]; });
-  if (crypto) {
-    if (crypto.bitcoin && crypto.bitcoin.usd) currUnits.BTC.rate = 1 / crypto.bitcoin.usd;
-    if (crypto.ethereum && crypto.ethereum.usd) currUnits.ETH.rate = 1 / crypto.ethereum.usd;
-    if (crypto.tether && crypto.tether.usd) currUnits.USDT.rate = 1 / crypto.tether.usd;
   }
-  currencyStatus.textContent = `✅ Курсы от ${dateObj.toLocaleDateString()}, ${dateObj.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
-  if (currentCat === "currency") calculate();
+  currencyStatus.textContent = "Обновление курсов...";
+
+  let finalRates = null;
+  let cryptoData = null;
+
+  // 1. Основной источник
+  try {
+    const res = await fetch("https://er-api.com");
+    const data = await res.json();
+    if (data && data.rates) finalRates = data.rates;
+  } catch (e) {}
+
+  // 2. Резервный источник (включает криптовалюты)
+  if (!finalRates) {
+    try {
+      const res = await fetch("https://jsdelivr.net");
+      const data = await res.json();
+      if (data && data.usd) {
+        finalRates = {};
+        Object.keys(data.usd).forEach(k => {
+          finalRates[k.toUpperCase()] = data.usd[k];
+        });
+      }
+    } catch (e) {}
+  }
+
+  // 3. Резерв для РФ (работает без VPN через ЦБ РФ)
+  if (!finalRates) {
+    try {
+      const res = await fetch("https://cbr-xml-daily.ru");
+      const data = await res.json();
+      if (data && data.rates && data.rates.USD) {
+        const usdPerRub = data.rates.USD;
+        finalRates = { RUB: 1 / usdPerRub, USD: 1 };
+        Object.keys(data.rates).forEach(code => {
+          finalRates[code] = data.rates[code] / usdPerRub;
+        });
+      }
+    } catch (e) {}
+  }
+
+  // Подгрузка криптовалют, если не загрузились выше
+  if (!finalRates || !finalRates.BTC) {
+    try {
+      const cRes = await fetch("https://coingecko.com");
+      cryptoData = await cRes.json();
+    } catch (e) {}
+  }
+
+  if (finalRates) {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ timestamp: Date.now(), rates: finalRates, crypto: cryptoData }));
+    applyRates(finalRates, cryptoData, new Date());
+    if (force) haptic("success");
+  } else {
+    currencyStatus.textContent = "⚠️ Офлайн: базовые курсы";
+  }
 }
 
 const searchIndex = [];
