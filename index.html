@@ -104,6 +104,13 @@
     .sheet-item { padding: 11px 12px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 0.92rem; }
     .sheet-item:hover, .sheet-item.selected { background: var(--bg); font-weight: 700; color: var(--accent); }
     .sheet-item small { color: var(--text-muted); font-weight: 600; }
+    .custom-panel { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-top: 10px; flex-direction: column; gap: 10px; }
+    .custom-panel.visible { display: flex; }
+    .cp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cp-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
+    .cp-input { width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 0.95rem; font-weight: 600; outline: none; }
+    .cp-res-box { background: var(--bg); padding: 11px 12px; border-radius: 10px; font-size: 0.92rem; font-weight: 700; color: var(--text); line-height: 1.45; }
+    .color-preview-bar { width: 100%; height: 44px; border-radius: 10px; border: 1px solid var(--border); transition: background-color 0.15s; }
   </style>
 </head>
 <body>
