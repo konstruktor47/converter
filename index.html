@@ -130,6 +130,24 @@
   </div>
   <div class="chips-row" id="favBar"></div>
   <div class="chips-row" id="quickPresets"></div>
+   <div class="custom-panel" id="datesPanel">
+    <div class="ft-row">
+      <span class="ft-label">Режим:</span>
+      <div class="ft-pills">
+        <button class="ft-pill date-mode-btn active" data-mode="diff">Разница дат</button>
+        <button class="ft-pill date-mode-btn" data-mode="add">Прибавить / Вычесть дни</button>
+      </div>
+    </div>
+    <div id="dateDiffBox" class="cp-grid">
+      <div class="cp-field"><span>Начальная дата</span><input type="date" class="cp-input" id="dateStart" /></div>
+      <div class="cp-field"><span>Конечная дата</span><input type="date" class="cp-input" id="dateEnd" /></div>
+    </div>
+    <div id="dateAddBox" class="cp-grid" style="display:none;">
+      <div class="cp-field"><span>От какой даты</span><input type="date" class="cp-input" id="dateBase" /></div>
+      <div class="cp-field"><span>Дней (+ или -)</span><input type="number" class="cp-input" id="dateOffset" value="30" /></div>
+    </div>
+    <div class="cp-res-box" id="dateResultBox">Выберите даты</div>
+  </div>
   <div class="converter-stack">
     <div class="box">
       <div class="box-header"><span>Из (можно писать 100*2+50)</span><span class="calc-preview" id="calcPreview"></span><span id="fromSymbol"></span></div>
