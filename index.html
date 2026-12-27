@@ -761,16 +761,77 @@ async function fetchLiveRates(force = false) {
   }
 }
 
+const EXTRA_CURRENCY_NAMES = {
+  AZN: "Азербайджанский манат", ALL: "Албанский лек", DZD: "Алжирский динар",
+  AOA: "Ангольская кванза", ARS: "Аргентинское песо", AFN: "Афганский афгани",
+  BDT: "Бангладешская така", BHD: "Бахрейнский динар", BOB: "Боливиано",
+  BAM: "Конвертируемая марка Боснии", BWP: "Ботсванская пула", BND: "Брунейский доллар",
+  BGN: "Болгарский лев", HUF: "Венгерский форинт", VES: "Венесуэльский боливар",
+  GTQ: "Гватемальский кетсаль", HNL: "Гондурасская лемпира", DKK: "Датская крона",
+  DOP: "Доминиканское песо", EGP: "Египетский фунт", ZMW: "Замбийская квача",
+  JOD: "Иорданский динар", IQD: "Иракский динар", IRR: "Иранский риал",
+  ISK: "Исландская крона", KHR: "Камбоджийский риель", QAR: "Катарский риал",
+  KES: "Кенийский шиллинг", KGS: "Киргизский сом", COP: "Колумбийское песо",
+  CRC: "Коста-риканский колон", CUP: "Кубинское песо", KWD: "Кувейтский динар",
+  LAK: "Лаосский кип", LBP: "Ливанский фунт", LYD: "Ливийский динар",
+  MUR: "Маврикийская рупия", MKD: "Македонский денар", MYR: "Малайзийский ринггит",
+  MVR: "Мальдивская руфия", MAD: "Марокканский дирхам", MXN: "Мексиканское песо",
+  MDL: "Молдавский лей", MNT: "Монгольский тугрик", MMK: "Мьянманский кьят",
+  NAD: "Намибийский доллар", NPR: "Непальская рупия", NGN: "Нигерийская найра",
+  NZD: "Новозеландский доллар", OMR: "Оманский риал", PKR: "Пакистанская рупия",
+  PAB: "Панамский бальбоа", PYG: "Парагвайский гуарани", PEN: "Перуанский соль",
+  RON: "Румынский лей", SAR: "Саудовский риял", RSD: "Сербский динар",
+  SYP: "Сирийский фунт", TJS: "Таджикский сомони", TWD: "Тайваньский доллар",
+  TZS: "Танзанийский шиллинг", TND: "Тунисский динар", TMT: "Туркменский манат",
+  UGX: "Угандийский шиллинг", UYU: "Уругвайское песо", PHP: "Филиппинское песо",
+  CLP: "Чилийское песо", CZK: "Чешская крона", LKR: "Шри-ланкийская рупия",
+  ETB: "Эфиопский быр", ZAR: "Южноафриканский рэнд", JMD: "Ямайский доллар",
+  TON: "Toncoin (TON)", SOL: "Solana (SOL)", XRP: "Ripple (XRP)",
+  DOGE: "Dogecoin (DOGE)", LTC: "Litecoin (LTC)", TRX: "TRON (TRX)"
+};
+
 function applyRates(rates, crypto, dateObj) {
   const currUnits = DATA.currency.units;
-  Object.keys(currUnits).forEach(code => { if (rates[code]) currUnits[code].rate = rates[code]; });
+
+  // Обновляем уже встроенные валюты и добавляем все новые, пришедшие с сервера
+  Object.keys(rates).forEach(code => {
+    const upperCode = code.toUpperCase();
+    const rateVal = rates[code];
+    if (!rateVal || isNaN(rateVal)) return;
+
+    if (currUnits[upperCode]) {
+      currUnits[upperCode].rate = rateVal;
+    } else if (/^[A-Z0-9]{2,6}$/.test(upperCode)) {
+      const rusName = EXTRA_CURRENCY_NAMES[upperCode];
+      currUnits[upperCode] = {
+        name: rusName ? `${rusName} (${upperCode})` : `Валюта ${upperCode}`,
+        symbol: upperCode,
+        rate: rateVal
+      };
+    }
+  });
+
   if (crypto) {
     if (crypto.bitcoin && crypto.bitcoin.usd) currUnits.BTC.rate = 1 / crypto.bitcoin.usd;
     if (crypto.ethereum && crypto.ethereum.usd) currUnits.ETH.rate = 1 / crypto.ethereum.usd;
     if (crypto.tether && crypto.tether.usd) currUnits.USDT.rate = 1 / crypto.tether.usd;
   }
-  currencyStatus.textContent = `✅ Курсы от ${dateObj.toLocaleDateString()}, ${dateObj.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
-  if (currentCat === "currency") calculate();
+
+  // Обновляем глобальный поиск, чтобы новые валюты сразу искались в шапке
+  searchIndex.length = 0;
+  Object.entries(DATA).forEach(([catKey, cat]) => {
+    Object.entries(cat.units).forEach(([unitKey, unit]) => {
+      searchIndex.push({ catKey, catName: cat.name, unitKey, unitName: unit.name, symbol: unit.symbol });
+    });
+  });
+
+  currencyStatus.textContent = `✅ Курсы (${Object.keys(currUnits).length} валют) от ${dateObj.toLocaleDateString()}, ${dateObj.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+  
+  if (currentCat === "currency") {
+    const prevFrom = fromUnitSel.value;
+    const prevTo = toUnitSel.value;
+    selectCategory("currency", prevFrom, prevTo);
+  }
 }
 
 const searchIndex = [];
