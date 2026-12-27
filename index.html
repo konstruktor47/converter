@@ -146,6 +146,21 @@
       </div>
     </div>
   </div>
+   <div class="finance-tools" id="cookingTools">
+    <div class="ft-row">
+      <span class="ft-label">Продукт:</span>
+      <select id="cookingProductSel" style="padding:6px 10px; border-radius:8px; border:1px solid var(--border); background:var(--bg); color:var(--text); font-weight:600; font-size:0.85rem; outline:none;">
+        <option value="water">💧 Вода / Молоко</option>
+        <option value="flour">🌾 Мука пшеничная</option>
+        <option value="sugar">🍚 Сахар-песок</option>
+        <option value="salt">🧂 Соль поваренная</option>
+        <option value="oil">🌻 Масло растительное</option>
+        <option value="honey">🍯 Мед</option>
+        <option value="rice">🍙 Рис крупа</option>
+        <option value="buckwheat">🥣 Гречка крупа</option>
+      </select>
+    </div>
+  </div>
    <div class="finance-tools" id="financeTools">
     <div class="ft-row">
       <span class="ft-label">Комиссия / спред (%):</span>
@@ -311,6 +326,31 @@ const CLOTHES_KIDS = [
   { height: "158", age: "12–13 лет",  ru: "42", eu: "158", us: "14",  chest: "79–82", waist: "67–69" },
   { height: "164", age: "13–14 лет",  ru: "44", eu: "164", us: "16",  chest: "82–85", waist: "69–71" }
 ];
+  
+const COOKING_PRODUCTS = {
+  water: { name: "Вода / Молоко", density: 1.0 },
+  flour: { name: "Мука пшеничная", density: 0.64 },
+  sugar: { name: "Сахар-песок", density: 0.85 },
+  salt:  { name: "Соль поваренная", density: 1.25 },
+  oil:   { name: "Масло растительное", density: 0.92 },
+  honey: { name: "Мед", density: 1.42 },
+  rice:  { name: "Рис крупа", density: 0.88 },
+  buckwheat: { name: "Гречка крупа", density: 0.80 }
+};
+
+const TIMEZONES = {
+  msk: { name: "Москва (MSK, UTC+3)", offset: 3 },
+  dxb: { name: "Дубай (GST, UTC+4)", offset: 4 },
+  ala: { name: "Алматы / Астана (UTC+5)", offset: 5 },
+  bkk: { name: "Бангкок / Ханой (UTC+7)", offset: 7 },
+  pek: { name: "Пекин / Гонконг (UTC+8)", offset: 8 },
+  tyo: { name: "Токио / Сеул (UTC+9)", offset: 9 },
+  ist: { name: "Стамбул (TRT, UTC+3)", offset: 3 },
+  lon: { name: "Лондон (GMT, UTC+0)", offset: 0 },
+  ber: { name: "Берлин / Париж (CET, UTC+1)", offset: 1 },
+  nyc: { name: "Нью-Йорк (EST, UTC-5)", offset: -5 },
+  lax: { name: "Лос-Анджелес (PST, UTC-8)", offset: -8 }
+};
 
 const DATA = {
   currency: {
@@ -333,6 +373,45 @@ const DATA = {
     name: "⛽ Расход топлива", specialType: "fuel", defaultFrom: "l100km", defaultTo: "mpg_us",
     presets: [{ from: "l100km", to: "mpg_us", val: "8" }, { from: "mpg_us", to: "l100km", val: "30" }, { from: "l100km", to: "kml", val: "10" }],
     units: { l100km: { name: "Литров на 100 км", symbol: "л/100км" }, kml: { name: "Километров на литр", symbol: "км/л" }, mpg_us: { name: "Миль на галлон (США)", symbol: "MPG US" }, mpg_uk: { name: "Миль на галлон (Брит.)", symbol: "MPG UK" } }
+  },
+  cooking: {
+    name: "🍳 Кулинария", specialType: "cooking", defaultFrom: "g", defaultTo: "tbsp",
+    presets: [
+      { from: "g", to: "tbsp", val: "100" },
+      { from: "cup200", to: "g", val: "1" },
+      { from: "tsp", to: "g", val: "2" }
+    ],
+    units: {
+      g:      { name: "Грамм (г)", symbol: "г", ml: 1, isWeight: true },
+      kg:     { name: "Килограмм (кг)", symbol: "кг", ml: 1000, isWeight: true },
+      oz:     { name: "Унция (oz)", symbol: "oz", ml: 28.3495, isWeight: true },
+      ml:     { name: "Миллилитр (мл)", symbol: "мл", ml: 1, isWeight: false },
+      tsp:    { name: "Чайная ложка (5 мл)", symbol: "ч.л.", ml: 5, isWeight: false },
+      tbsp:   { name: "Столовая ложка (15 мл)", symbol: "ст.л.", ml: 15, isWeight: false },
+      cup200: { name: "Стакан гранёный (200 мл)", symbol: "стак. 200", ml: 200, isWeight: false },
+      cup250: { name: "Стакан / Кружка (250 мл)", symbol: "стак. 250", ml: 250, isWeight: false }
+    }
+  },
+  worldtime: {
+    name: "🌍 Мировое время", specialType: "worldtime", defaultFrom: "msk", defaultTo: "bkk",
+    presets: [
+      { from: "msk", to: "bkk", val: "12:00" },
+      { from: "msk", to: "nyc", val: "18:00" },
+      { from: "dxb", to: "msk", val: "15:30" }
+    ],
+    units: {
+      msk: { name: "Москва (UTC+3)", symbol: "MSK" },
+      dxb: { name: "Дубай (UTC+4)", symbol: "DXB" },
+      ala: { name: "Алматы / Астана (UTC+5)", symbol: "ALA" },
+      bkk: { name: "Бангкок / Ханой (UTC+7)", symbol: "BKK" },
+      pek: { name: "Пекин / Гонконг (UTC+8)", symbol: "PEK" },
+      tyo: { name: "Токио / Сеул (UTC+9)", symbol: "TYO" },
+      ist: { name: "Стамбул (UTC+3)", symbol: "IST" },
+      lon: { name: "Лондон (UTC+0)", symbol: "LON" },
+      ber: { name: "Берлин / Париж (UTC+1)", symbol: "BER" },
+      nyc: { name: "Нью-Йорк (UTC-5)", symbol: "NYC" },
+      lax: { name: "Лос-Анджелес (UTC-8)", symbol: "LAX" }
+    }
   },
   shoes: {
     name: "👟 Размеры обуви", specialType: "shoes", defaultFrom: "ru", defaultTo: "us_m",
@@ -569,8 +648,39 @@ function convertRadix(rawStr, from, to) {
   return parsed.toString(toBase).toUpperCase();
 }
 
+function convertCooking(val, fromKey, toKey) {
+  const prodKey = document.getElementById("cookingProductSel")?.value || "water";
+  const density = COOKING_PRODUCTS[prodKey]?.density || 1.0;
+  const fromU = DATA.cooking.units[fromKey];
+  const toU = DATA.cooking.units[toKey];
+
+  // Переводим исходное значение в миллилитры
+  const mlVal = fromU.isWeight ? (val * fromU.ml) / density : (val * fromU.ml);
+  // Переводим миллилитры в целевую единицу
+  return toU.isWeight ? (mlVal * density) / toU.ml : mlVal / toU.ml;
+}
+
+function convertWorldTime(rawStr, fromKey, toKey) {
+  const match = String(rawStr).trim().match(/^(\d{1,2})[:.,-](\d{1,2})$/);
+  if (!match) return "Формат ЧЧ:ММ";
+  let hours = parseInt(match[1], 10);
+  let mins = parseInt(match[2], 10);
+  if (hours > 23 || mins > 59) return "Неверное время";
+
+  const diff = TIMEZONES[toKey].offset - TIMEZONES[fromKey].offset;
+  let totalMins = (hours + diff) * 60 + mins;
+  let dayShift = "";
+  if (totalMins < 0) { totalMins += 1440; dayShift = " (-1 дн.)"; }
+  else if (totalMins >= 1440) { totalMins -= 1440; dayShift = " (+1 дн.)"; }
+
+  const resH = String(Math.floor(totalMins / 60)).padStart(2, "0");
+  const resM = String(totalMins % 60).padStart(2, "0");
+  return `${resH}:${resM}${dayShift}`;
+}
+
 function convertValue(rawStr, catKey, fromKey, toKey) {
   const cat = DATA[catKey];
+  if (cat.specialType === "worldtime") return convertWorldTime(rawStr, fromKey, toKey);
   if (cat.specialType === "shoes") return convertShoes(rawStr, fromKey, toKey);
   if (cat.specialType === "clothes_w") return convertClothes(rawStr, fromKey, toKey, CLOTHES_WOMEN);
   if (cat.specialType === "clothes_m") return convertClothes(rawStr, fromKey, toKey, CLOTHES_MEN);
@@ -579,9 +689,10 @@ function convertValue(rawStr, catKey, fromKey, toKey) {
   if (cat.specialType === "radix") return convertRadix(rawStr, fromKey, toKey);
   const val = evalMath(rawStr);
   if (isNaN(val)) return "";
+  if (cat.specialType === "cooking") return formatNumber(convertCooking(val, fromKey, toKey));
   if (cat.specialType === "temp") return formatNumber(convertTemp(val, fromKey, toKey));
   if (cat.specialType === "fuel") return formatNumber(convertFuel(val, fromKey, toKey));
-   if (catKey === "currency") {
+  if (catKey === "currency") {
     const fee = parseFloat(document.getElementById("feeInput")?.value || "0") || 0;
     const rawRes = (val / cat.units[fromKey].rate) * cat.units[toKey].rate;
     return formatNumber(rawRes * (1 + fee / 100));
@@ -596,7 +707,7 @@ function calculate() {
   fromSymbol.textContent = cat.units[fromKey].symbol;
   toSymbol.textContent = cat.units[toKey].symbol;
   updateFavStar();
-  const skipMath = ["radix", "shoes", "clothes_w", "clothes_m", "clothes_k", "jeans"].includes(cat.specialType);
+  const skipMath = ["radix", "shoes", "clothes_w", "clothes_m", "clothes_k", "jeans", "worldtime"].includes(cat.specialType);
 
   if (lastEdited === "from") {
     const raw = fromInput.value;
@@ -771,6 +882,11 @@ function selectCategory(catKey, customFrom = null, customTo = null) {
   document.getElementById("fromPickerBtn").textContent = `${cat.units[fromUnitSel.value].name}`;
   document.getElementById("toPickerBtn").textContent = `${cat.units[toUnitSel.value].name}`;
   document.getElementById("financeTools").classList.toggle("visible", catKey === "currency");
+   document.getElementById("cookingTools").classList.toggle("visible", catKey === "cooking");
+  if (catKey === "worldtime" && !fromInput.value.includes(":")) {
+    const now = new Date();
+    fromInput.value = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+  }
   quickPresets.innerHTML = "";
   if (cat.presets) {
     cat.presets.forEach(p => {
@@ -1110,6 +1226,7 @@ document.querySelectorAll(".tip-preset").forEach(btn => {
   };
 });
 document.getElementById("splitInput").oninput = updateSplitBill;
+document.getElementById("cookingProductSel").onchange = () => { haptic("light"); calculate(); };
 
 loadFavorites();
 renderHistory();
