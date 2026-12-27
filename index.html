@@ -225,6 +225,27 @@ const CLOTHES_MEN = [
   { w: "40", ru: "56",    int: "3XL", waist_cm: "102" },
   { w: "42", ru: "58",    int: "4XL", waist_cm: "107" }
 ];
+  const CLOTHES_KIDS = [
+  { height: "56",  age: "0–1 мес",   ru: "18", eu: "56",  us: "NB",  chest: "36–40", waist: "36–39" },
+  { height: "62",  age: "1–3 мес",   ru: "20", eu: "62",  us: "3M",  chest: "40–42", waist: "39–41" },
+  { height: "68",  age: "3–6 мес",   ru: "22", eu: "68",  us: "6M",  chest: "42–44", waist: "41–43" },
+  { height: "74",  age: "6–9 мес",   ru: "24", eu: "74",  us: "9M",  chest: "44–47", waist: "43–45" },
+  { height: "80",  age: "9–12 мес",  ru: "26", eu: "80",  us: "12M", chest: "47–50", waist: "45–47" },
+  { height: "86",  age: "1–1.5 года",ru: "26", eu: "86",  us: "18M", chest: "50–52", waist: "47–49" },
+  { height: "92",  age: "1.5–2 года",ru: "28", eu: "92",  us: "2T",  chest: "52–54", waist: "49–51" },
+  { height: "98",  age: "2–3 года",  ru: "28", eu: "98",  us: "3T",  chest: "54–56", waist: "51–52" },
+  { height: "104", age: "3–4 года",  ru: "30", eu: "104", us: "4T",  chest: "56–58", waist: "52–53" },
+  { height: "110", age: "4–5 лет",   ru: "30", eu: "110", us: "5",   chest: "58–60", waist: "53–54" },
+  { height: "116", age: "5–6 лет",   ru: "32", eu: "116", us: "6",   chest: "60–62", waist: "54–55" },
+  { height: "122", age: "6–7 лет",   ru: "32", eu: "122", us: "6X",  chest: "62–64", waist: "55–57" },
+  { height: "128", age: "7–8 лет",   ru: "34", eu: "128", us: "7–8", chest: "64–67", waist: "57–59" },
+  { height: "134", age: "8–9 лет",   ru: "36", eu: "134", us: "8–9", chest: "67–70", waist: "59–61" },
+  { height: "140", age: "9–10 лет",  ru: "38", eu: "140", us: "10",  chest: "70–73", waist: "61–63" },
+  { height: "146", age: "10–11 лет", ru: "38", eu: "146", us: "11",  chest: "73–76", waist: "63–65" },
+  { height: "152", age: "11–12 лет", ru: "40", eu: "152", us: "12",  chest: "76–79", waist: "65–67" },
+  { height: "158", age: "12–13 лет", ru: "42", eu: "158", us: "14",  chest: "79–82", waist: "67–69" },
+  { height: "164", age: "13–14 лет", ru: "44", eu: "164", us: "16",  chest: "82–85", waist: "69–71" }
+];
 
 const DATA = {
   currency: {
@@ -315,6 +336,23 @@ const DATA = {
       ru:       { name: "Российский размер (RU)", symbol: "RU" },
       int:      { name: "Международный (XXS–4XL)", symbol: "INT" },
       waist_cm: { name: "Обхват талии (см)", symbol: "см" }
+    }
+  },
+   clothes_k: {
+    name: "🧒 Детская одежда", specialType: "clothes_k", defaultFrom: "height", defaultTo: "age",
+    presets: [
+      { from: "height", to: "age", val: "104" },
+      { from: "height", to: "us",  val: "80" },
+      { from: "ru",     to: "height", val: "34" }
+    ],
+    units: {
+      height: { name: "Рост ребенка (см)", symbol: "Рост см" },
+      age:    { name: "Возраст", symbol: "Возраст" },
+      ru:     { name: "Российский размер (RU)", symbol: "RU" },
+      eu:     { name: "Европейский размер (EU)", symbol: "EU" },
+      us:     { name: "Американский (US)", symbol: "US" },
+      chest:  { name: "Обхват груди (см)", symbol: "Грудь см" },
+      waist:  { name: "Обхват талии (см)", symbol: "Талия см" }
     }
   },
   radix: {
@@ -533,19 +571,21 @@ function convertRadix(rawStr, from, to) {
 function convertClothes(rawStr, from, to, table) {
   const q = String(rawStr).trim().toUpperCase();
   if (!q) return "";
-  if (from === "int") {
-    const found = table.find(r => r.int === q);
-    return found ? found[to] : "Нет в табл.";
+  if (from === "int" || from === "us" || from === "age") {
+    const exact = table.find(r => String(r[from]).toUpperCase() === q);
+    if (exact) return exact[to];
+    const partial = table.find(r => String(r[from]).toUpperCase().includes(q));
+    if (partial) return partial[to];
   }
   const num = parseFloat(q.replace(",", "."));
-  if (isNaN(num)) return "";
+  if (isNaN(num)) return "Нет в табл.";
   let bestRow = table[0];
   let minDiff = Infinity;
   table.forEach(row => {
     const cell = String(row[from]);
-    const targetNum = cell.includes("–")
-      ? cell.split("–").map(Number).reduce((a, b) => a + b, 0) / 2
-      : parseFloat(cell);
+    const nums = cell.match(/\d+(\.\d+)?/g);
+    if (!nums) return;
+    const targetNum = nums.map(Number).reduce((a, b) => a + b, 0) / nums.length;
     const diff = Math.abs(targetNum - num);
     if (diff < minDiff) { minDiff = diff; bestRow = row; }
   });
@@ -575,6 +615,7 @@ function convertValue(rawStr, catKey, fromKey, toKey) {
   if (cat.specialType === "shoes") return convertShoes(rawStr, fromKey, toKey);
   if (cat.specialType === "clothes_w") return convertClothes(rawStr, fromKey, toKey, CLOTHES_WOMEN);
   if (cat.specialType === "clothes_m") return convertClothes(rawStr, fromKey, toKey, CLOTHES_MEN);
+  if (cat.specialType === "clothes_k") return convertClothes(rawStr, fromKey, toKey, CLOTHES_KIDS);
   if (cat.specialType === "jeans") return convertJeans(rawStr, fromKey, toKey);
   if (cat.specialType === "radix") return convertRadix(rawStr, fromKey, toKey);
   const val = evalMath(rawStr);
@@ -595,7 +636,7 @@ function calculate() {
 
   if (lastEdited === "from") {
     const raw = fromInput.value;
-    const evaluated = (cat.specialType === "radix" || cat.specialType === "shoes" || cat.specialType === "clothes_w" || cat.specialType === "clothes_m" || cat.specialType === "jeans") ? NaN : evalMath(raw);
+    const evaluated = (cat.specialType === "radix" || cat.specialType === "shoes" || cat.specialType === "clothes_w" || cat.specialType === "clothes_m" || cat.specialType === "clothes_k" || cat.specialType === "jeans") ? NaN : evalMath(raw);
     calcPreview.textContent = (!isNaN(evaluated) && /[+\-*/]/.test(raw)) ? `= ${formatNumber(evaluated)}` : "";
     toInput.value = convertValue(raw, currentCat, fromKey, toKey);
     renderAllUnits(raw, fromKey);
@@ -627,6 +668,12 @@ function calculate() {
       rows: CLOTHES_MEN,
       cols: ["int", "ru", "eu", "us", "uk", "chest", "waist", "hips"],
       headers: ["INT", "RU", "EU", "US", "UK", "Грудь", "Талия", "Бедра"]
+    },
+      clothes_k: {
+      title: "🧒 Детская размерная сетка (см)",
+      rows: CLOTHES_KIDS,
+      cols: ["height", "age", "ru", "eu", "us", "chest", "waist"],
+      headers: ["Рост", "Возраст", "RU", "EU", "US", "Грудь", "Талия"]
     },
     jeans: {
       title: "👖 Сетка размеров джинсов",
