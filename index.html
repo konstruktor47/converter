@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>OmniConvert Pro TMA</title>
   <script src="https://telegram.org"></script>
-     .size-table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; margin-top: 16px; }
+    .size-table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; margin-top: 16px; }
     .size-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; text-align: center; }
-    .size-table th { background: var(--bg); color: var(--text-muted); font-weight: 700; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 0.78rem; text-transform: uppercase; }
-    .size-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); color: var(--text); cursor: pointer; }
+    .size-table th { background: var(--bg); color: var(--text-muted); font-weight: 700; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 0.78rem; text-transform: uppercase; white-space: nowrap; }
+    .size-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); color: var(--text); cursor: pointer; white-space: nowrap; }
     .size-table tr:last-child td { border-bottom: none; }
     .size-table tr.active-row { background: var(--primary); color: var(--primary-text); font-weight: 700; }
     .size-table tr.active-row td { color: var(--primary-text); }
@@ -186,28 +186,28 @@ const SHOE_TABLE = [
   { cm: "30.5", ru: "46", eu: "47", us_m: "12.5", us_w: "14", uk: "12" }
 ];
 const CLOTHES_WOMEN = [
-  { int: "XXS", ru: "40", eu: "34", us: "0-2",   uk: "4" },
-  { int: "XS",  ru: "42", eu: "36", us: "4",     uk: "6" },
-  { int: "S",   ru: "44", eu: "38", us: "6",     uk: "8" },
-  { int: "M",   ru: "46", eu: "40", us: "8",     uk: "10" },
-  { int: "L",   ru: "48", eu: "42", us: "10",    uk: "12" },
-  { int: "XL",  ru: "50", eu: "44", us: "12",    uk: "14" },
-  { int: "XXL", ru: "52", eu: "46", us: "14-16", uk: "16" },
-  { int: "3XL", ru: "54", eu: "48", us: "18",    uk: "18" },
-  { int: "4XL", ru: "56", eu: "50", us: "20",    uk: "20" }
+  { int: "XXS", ru: "40", eu: "34", us: "0-2",   uk: "4",  chest: "78–82",   waist: "58–62",  hips: "84–88" },
+  { int: "XS",  ru: "42", eu: "36", us: "4",     uk: "6",  chest: "82–86",   waist: "62–66",  hips: "88–92" },
+  { int: "S",   ru: "44", eu: "38", us: "6",     uk: "8",  chest: "86–90",   waist: "66–70",  hips: "92–96" },
+  { int: "M",   ru: "46", eu: "40", us: "8",     uk: "10", chest: "90–94",   waist: "70–74",  hips: "96–100" },
+  { int: "L",   ru: "48", eu: "42", us: "10",    uk: "12", chest: "94–98",   waist: "74–78",  hips: "100–104" },
+  { int: "XL",  ru: "50", eu: "44", us: "12",    uk: "14", chest: "98–102",  waist: "78–83",  hips: "104–108" },
+  { int: "XXL", ru: "52", eu: "46", us: "14-16", uk: "16", chest: "102–107", waist: "83–88",  hips: "108–113" },
+  { int: "3XL", ru: "54", eu: "48", us: "18",    uk: "18", chest: "107–113", waist: "88–94",  hips: "113–118" },
+  { int: "4XL", ru: "56", eu: "50", us: "20",    uk: "20", chest: "113–119", waist: "94–100", hips: "118–124" }
 ];
 
 const CLOTHES_MEN = [
-  { int: "XXS", ru: "42", eu: "42", us: "32", uk: "32" },
-  { int: "XS",  ru: "44", eu: "44", us: "34", uk: "34" },
-  { int: "S",   ru: "46", eu: "46", us: "36", uk: "36" },
-  { int: "M",   ru: "48", eu: "48", us: "38", uk: "38" },
-  { int: "L",   ru: "50", eu: "50", us: "40", uk: "40" },
-  { int: "XL",  ru: "52", eu: "52", us: "42", uk: "42" },
-  { int: "XXL", ru: "54", eu: "54", us: "44", uk: "44" },
-  { int: "3XL", ru: "56", eu: "56", us: "46", uk: "46" },
-  { int: "4XL", ru: "58", eu: "58", us: "48", uk: "48" },
-  { int: "5XL", ru: "60", eu: "60", us: "50", uk: "50" }
+  { int: "XXS", ru: "42", eu: "42", us: "32", uk: "32", chest: "82–86",   waist: "68–72",   hips: "86–90" },
+  { int: "XS",  ru: "44", eu: "44", us: "34", uk: "34", chest: "86–90",   waist: "72–76",   hips: "90–94" },
+  { int: "S",   ru: "46", eu: "46", us: "36", uk: "36", chest: "90–94",   waist: "76–80",   hips: "94–98" },
+  { int: "M",   ru: "48", eu: "48", us: "38", uk: "38", chest: "94–98",   waist: "80–84",   hips: "98–102" },
+  { int: "L",   ru: "50", eu: "50", us: "40", uk: "40", chest: "98–102",  waist: "84–89",   hips: "102–106" },
+  { int: "XL",  ru: "52", eu: "52", us: "42", uk: "42", chest: "102–106", waist: "89–94",   hips: "106–110" },
+  { int: "XXL", ru: "54", eu: "54", us: "44", uk: "44", chest: "106–110", waist: "94–99",   hips: "110–114" },
+  { int: "3XL", ru: "56", eu: "56", us: "46", uk: "46", chest: "110–114", waist: "99–104",  hips: "114–118" },
+  { int: "4XL", ru: "58", eu: "58", us: "48", uk: "48", chest: "114–118", waist: "104–110", hips: "118–122" },
+  { int: "5XL", ru: "60", eu: "60", us: "50", uk: "50", chest: "118–122", waist: "110–116", hips: "122–126" }
 ];
 
   const JEANS_TABLE = [
@@ -278,6 +278,10 @@ const DATA = {
       eu:  { name: "Европейский (EU)", symbol: "EU" },
       us:  { name: "Американский (US)", symbol: "US" },
       uk:  { name: "Британский (UK)", symbol: "UK" }
+           chest: { name: "Обхват груди (см)", symbol: "Грудь см" },
+      waist: { name: "Обхват талии (см)", symbol: "Талия см" },
+      hips:  { name: "Обхват бедер (см)", symbol: "Бедра см" }
+
     }
   },
   clothes_m: {
@@ -293,6 +297,10 @@ const DATA = {
       eu:  { name: "Европейский (EU)", symbol: "EU" },
       us:  { name: "Американский (US/UK)", symbol: "US" },
       uk:  { name: "Британский (UK)", symbol: "UK" }
+           chest: { name: "Обхват груди (см)", symbol: "Грудь см" },
+      waist: { name: "Обхват талии (см)", symbol: "Талия см" },
+      hips:  { name: "Обхват бедер (см)", symbol: "Бедра см" }
+
     }
   },
    jeans: {
@@ -534,7 +542,11 @@ function convertClothes(rawStr, from, to, table) {
   let bestRow = table[0];
   let minDiff = Infinity;
   table.forEach(row => {
-    const diff = Math.abs(parseFloat(row[from]) - num);
+    const cell = String(row[from]);
+    const targetNum = cell.includes("–")
+      ? cell.split("–").map(Number).reduce((a, b) => a + b, 0) / 2
+      : parseFloat(cell);
+    const diff = Math.abs(targetNum - num);
     if (diff < minDiff) { minDiff = diff; bestRow = row; }
   });
   return bestRow[to];
@@ -603,11 +615,31 @@ function calculate() {
   const titleEl = document.getElementById("sizeTableTitle");
   const type = DATA[currentCat].specialType;
 
-  const configs = {
-    clothes_w: { title: "👗 Сетка женской одежды", rows: CLOTHES_WOMEN, cols: ["int", "ru", "eu", "us", "uk"], headers: ["INT", "RU", "EU", "US", "UK"] },
-    clothes_m: { title: "👔 Сетка мужской одежды", rows: CLOTHES_MEN, cols: ["int", "ru", "eu", "us", "uk"], headers: ["INT", "RU", "EU", "US", "UK"] },
-    jeans:     { title: "👖 Сетка размеров джинсов", rows: JEANS_TABLE, cols: ["w", "ru", "int", "waist_cm"], headers: ["W (дюйм)", "RU", "INT", "Талия (см)"] },
-    shoes:     { title: "👟 Сетка размеров обуви", rows: SHOE_TABLE, cols: ["ru", "eu", "us_m", "us_w", "uk", "cm"], headers: ["RU", "EU", "US M", "US W", "UK", "См"] }
+ const configs = {
+    clothes_w: {
+      title: "👗 Сетка женской одежды (см)",
+      rows: CLOTHES_WOMEN,
+      cols: ["int", "ru", "eu", "us", "uk", "chest", "waist", "hips"],
+      headers: ["INT", "RU", "EU", "US", "UK", "Грудь", "Талия", "Бедра"]
+    },
+    clothes_m: {
+      title: "👔 Сетка мужской одежды (см)",
+      rows: CLOTHES_MEN,
+      cols: ["int", "ru", "eu", "us", "uk", "chest", "waist", "hips"],
+      headers: ["INT", "RU", "EU", "US", "UK", "Грудь", "Талия", "Бедра"]
+    },
+    jeans: {
+      title: "👖 Сетка размеров джинсов",
+      rows: JEANS_TABLE,
+      cols: ["w", "ru", "int", "waist_cm"],
+      headers: ["W (дюйм)", "RU", "INT", "Талия (см)"]
+    },
+    shoes: {
+      title: "👟 Сетка размеров обуви",
+      rows: SHOE_TABLE,
+      cols: ["ru", "eu", "us_m", "us_w", "uk", "cm"],
+      headers: ["RU", "EU", "US M", "US W", "UK", "См"]
+    }
   };
 
   if (!configs[type]) {
