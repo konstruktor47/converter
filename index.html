@@ -1265,7 +1265,17 @@ fromInput.addEventListener("input", () => { lastEdited = "from"; calculate(); })
 toInput.addEventListener("input", () => { lastEdited = "to"; calculate(); });
 fromUnitSel.addEventListener("change", () => { haptic("light"); lastEdited = "from"; calculate(); });
 toUnitSel.addEventListener("change", () => { haptic("light"); lastEdited = "from"; calculate(); });
-document.getElementById("swapBtn").addEventListener("click", () => { haptic("medium"); const temp = fromUnitSel.value; fromUnitSel.value = toUnitSel.value; toUnitSel.value = temp; lastEdited = "from"; calculate(); });
+document.getElementById("swapBtn").addEventListener("click", () => {
+  haptic("medium");
+  const temp = fromUnitSel.value;
+  fromUnitSel.value = toUnitSel.value;
+  toUnitSel.value = temp;
+  const cat = DATA[currentCat];
+  document.getElementById("fromPickerBtn").textContent = cat.units[fromUnitSel.value].name;
+  document.getElementById("toPickerBtn").textContent = cat.units[toUnitSel.value].name;
+  lastEdited = "from";
+  calculate();
+});
 favBtn.addEventListener("click", () => {
   haptic("medium");
   const item = { cat: currentCat, from: fromUnitSel.value, to: toUnitSel.value };
